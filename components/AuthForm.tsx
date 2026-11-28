@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { signIn } from "next-auth/react";
 import { useState, type FormEvent } from "react";
 import { responseError } from "@/app/providers";
+import { Button, InlineNotification, Select, SelectItem, TextInput } from "@carbon/react";
 
 export function AuthForm({ mode }: { mode: "login" | "register" }) {
   const router = useRouter();
@@ -65,25 +66,22 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
         <form className="form" onSubmit={submit}>
           {isRegister && (
             <>
-              <div className="field"><label htmlFor="name">Teljes név</label><input id="name" name="name" autoComplete="name" required minLength={2} maxLength={100} /></div>
-              <div className="field">
-                <label htmlFor="role">Fiók típusa</label>
-                <select id="role" name="role" defaultValue="ROLE_USER">
-                  <option value="ROLE_USER">Jegyvásárló</option>
-                  <option value="ROLE_PERFORMER">Előadó / fellépő</option>
-                </select>
-              </div>
+              <TextInput id="name" name="name" labelText="Teljes név" autoComplete="name" required minLength={2} maxLength={100} />
+              <Select id="role" name="role" labelText="Fiók típusa" defaultValue="ROLE_USER">
+                <SelectItem value="ROLE_USER" text="Jegyvásárló" />
+                <SelectItem value="ROLE_PERFORMER" text="Előadó / fellépő" />
+              </Select>
             </>
           )}
-          <div className="field"><label htmlFor="email">Email cím</label><input id="email" name="email" type="email" autoComplete="email" required /></div>
-          <div className="field"><label htmlFor="password">Jelszó</label><input id="password" name="password" type="password" autoComplete={isRegister ? "new-password" : "current-password"} required minLength={isRegister ? 8 : 1} /></div>
-          {error && <div className="message error" role="alert">{error}</div>}
-          <button className="button" disabled={busy}>{busy ? "Folyamatban…" : isRegister ? "Fiók létrehozása" : "Belépés"}</button>
+          <TextInput id="email" name="email" labelText="Email cím" type="email" autoComplete="email" required />
+          <TextInput id="password" name="password" labelText="Jelszó" type="password" autoComplete={isRegister ? "new-password" : "current-password"} required minLength={isRegister ? 8 : 1} />
+          {error && <InlineNotification kind="error" lowContrast hideCloseButton title="Nem sikerült" subtitle={error} />}
+          <Button type="submit" disabled={busy}>{busy ? "Folyamatban…" : isRegister ? "Fiók létrehozása" : "Belépés"}</Button>
         </form>
         <div className="divider">vagy folytatás ezzel</div>
         <div className="auth-providers">
-          <button className="button secondary" onClick={() => social("google")}>Google-fiók</button>
-          <button className="button secondary" onClick={() => social("facebook")}>Facebook-fiók</button>
+          <Button type="button" kind="tertiary" onClick={() => social("google")}>Folytatás Google-fiókkal</Button>
+          <Button type="button" kind="tertiary" onClick={() => social("facebook")}>Folytatás Facebook-fiókkal</Button>
         </div>
         <p className="notice">
           {isRegister ? <>Már van fiókod? <Link className="text-link" href="/login">Belépés</Link></> : <>Még nincs fiókod? <Link className="text-link" href="/register">Regisztráció</Link></>}

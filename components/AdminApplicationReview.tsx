@@ -2,6 +2,9 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { responseError, useApi } from "@/app/providers";
+import { Button, InlineLoading } from "@carbon/react";
+import { ApiNotification } from "@/components/ApiNotification";
+import { StatusTag } from "@/components/StatusTag";
 
 interface Application {
   id: number;
@@ -54,24 +57,24 @@ export function AdminApplicationReview() {
     }
   }
 
-  if (loading) return <div className="loading">Jelentkezések betöltése…</div>;
-  if (error && !applications.length) return <div className="message error">{error}</div>;
+  if (loading) return <div className="loading"><InlineLoading description="Jelentkezések betöltése" status="active" /></div>;
+  if (error && !applications.length) return <ApiNotification kind="error" title="Nem sikerült betölteni a jelentkezéseket" message={error} />;
   if (!applications.length) return <div className="empty"><strong>Nincs elbírálandó jelentkezés.</strong>Az új kérelmek itt jelennek meg.</div>;
 
   return (
     <div style={{ display: "grid", gap: 14 }}>
-      {error && <div className="message error">{error}</div>}
+      {error && <ApiNotification kind="error" title="A módosítás nem sikerült" message={error} />}
       {applications.map((application) => (
         <article className="panel" key={application.id}>
           <div className="section-head">
             <div><span className="eyebrow">{application.eventTitle}</span><h2 style={{ marginTop: 8, marginBottom: 5 }}>{application.stageName}</h2><p>{application.genre} · {application.performerEmail}</p></div>
-            <span className={`status ${application.status}`}>{application.status}</span>
+            <StatusTag status={application.status} />
           </div>
           <div className="reservation-line"><span className="muted">Igényelt tiszteletdíj</span><strong>{Number(application.requestedFee).toLocaleString("hu-HU")} Ft</strong></div>
           <div className="reservation-line"><span className="muted">Technikai rider</span><div>{Object.entries(application.technicalRider || {}).filter(([, value]) => value).map(([key, value]) => <div key={key} style={{ textAlign: "right" }}><span className="muted">{key}: </span>{value}</div>)}</div></div>
           {application.status === "PENDING" && <div className="inline-actions" style={{ marginTop: 17 }}>
-            <button className="button small" onClick={() => decide(application.id, "APPROVED")} disabled={busy === application.id}>Jóváhagyás</button>
-            <button className="button danger small" onClick={() => decide(application.id, "REJECTED")} disabled={busy === application.id}>Elutasítás</button>
+            <Button size="sm" onClick={() => decide(application.id, "APPROVED")} disabled={busy === application.id}>Jóváhagyás</Button>
+            <Button kind="danger" size="sm" onClick={() => decide(application.id, "REJECTED")} disabled={busy === application.id}>Elutasítás</Button>
           </div>}
         </article>
       ))}

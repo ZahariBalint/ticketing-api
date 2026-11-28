@@ -1,5 +1,6 @@
-import Link from "next/link";
+import { Button } from "@carbon/react";
 import { EventList } from "@/components/EventList";
+import { CarbonLinkButton } from "@/components/CarbonLinkButton";
 
 export default function HomePage() {
   return (
@@ -11,8 +12,8 @@ export default function HomePage() {
             <h1>Találd meg a <span>következő</span> nagy estéd.</h1>
             <p>Koncertek, fesztiválok, felejthetetlen pillanatok. Fedezd fel a közelgő eseményeket, és foglald le a helyed néhány kattintással.</p>
             <div className="hero-actions">
-              <a className="button" href="#events">Események felfedezése <span aria-hidden="true">↓</span></a>
-              <Link className="button secondary" href="/register">Csatlakozom</Link>
+              <Button href="#events" kind="primary">Események felfedezése</Button>
+              <CarbonLinkButton href="/register" kind="tertiary">Csatlakozom</CarbonLinkButton>
             </div>
           </div>
         </div>

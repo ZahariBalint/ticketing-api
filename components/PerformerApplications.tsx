@@ -3,6 +3,9 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { responseError, useApi } from "@/app/providers";
+import { InlineLoading } from "@carbon/react";
+import { ApiNotification } from "@/components/ApiNotification";
+import { StatusTag } from "@/components/StatusTag";
 
 interface Application {
   id: number;
@@ -35,8 +38,8 @@ export function PerformerApplications() {
     return () => { active = false; };
   }, [request]);
 
-  if (loading) return <div className="loading">Jelentkezések betöltése…</div>;
-  if (error) return <div className="message error">{error}</div>;
+  if (loading) return <div className="loading"><InlineLoading description="Jelentkezések betöltése" status="active" /></div>;
+  if (error) return <ApiNotification kind="error" title="Nem sikerült betölteni a jelentkezéseket" message={error} />;
   if (!applications.length) return <div className="empty"><strong>Még nincs jelentkezésed.</strong>Válassz egy eseményt az előadói portálon.</div>;
   return (
     <section className="panel">
@@ -47,7 +50,7 @@ export function PerformerApplications() {
             <div className="muted" style={{ fontSize: 12, marginTop: 6 }}>{application.stageName} · {application.genre} · {application.location}</div>
             <div className="muted" style={{ fontSize: 11, marginTop: 4 }}>Beküldve: {new Date(application.appliedAt).toLocaleDateString("hu-HU")}</div>
           </div>
-          <span className={`status ${application.status}`}>{application.status}</span>
+          <StatusTag status={application.status} />
         </div>
       ))}
     </section>

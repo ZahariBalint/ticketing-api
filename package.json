@@ -10,16 +10,18 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "@carbon/icons-react": "^11.92.0",
+    "@carbon/react": "^1.121.0",
     "bcryptjs": "^2.4.3",
     "ioredis": "^5.4.2",
+    "jose": "^5.9.6",
     "mongodb": "^6.11.0",
     "next": "^15.1.0",
-    "next-auth": "^5.0.0",
+    "next-auth": "^5.0.0-beta.32",
     "pg": "^8.13.1",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
-    "zod": "^3.24.1",
-    "jose": "^5.9.6"
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@eslint/eslintrc": "^3.2.0",
@@ -31,8 +33,12 @@
     "autoprefixer": "^10.4.20",
     "eslint": "^9.17.0",
     "eslint-config-next": "^15.1.0",
-    "postcss": "^8.5.1",
+    "postcss": "8.5.34",
+    "sass": "^1.108.2",
     "tailwindcss": "^3.4.17",
     "typescript": "^5.7.2"
+  },
+  "overrides": {
+    "postcss": "8.5.34"
   }
 }

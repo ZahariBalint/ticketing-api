@@ -3,6 +3,7 @@
 import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { responseError, useApi } from "@/app/providers";
+import { Button, InlineNotification, Select, SelectItem, TextInput } from "@carbon/react";
 
 export function NewEventForm() {
   const { request } = useApi();
@@ -46,18 +47,21 @@ export function NewEventForm() {
   return (
     <form className="panel form" onSubmit={submit}>
       <div className="form-grid">
-        <div className="field"><label htmlFor="title">Esemény címe</label><input id="title" name="title" required minLength={2} maxLength={200} /></div>
-        <div className="field"><label htmlFor="location">Helyszín</label><input id="location" name="location" required minLength={2} maxLength={255} /></div>
-        <div className="field"><label htmlFor="startTime">Kezdés</label><input id="startTime" name="startTime" type="datetime-local" required /></div>
-        <div className="field"><label htmlFor="endTime">Befejezés</label><input id="endTime" name="endTime" type="datetime-local" required /></div>
-        <div className="field"><label htmlFor="status">Állapot</label><select id="status" name="status"><option value="DRAFT">Piszkozat</option><option value="PUBLISHED">Közzétéve</option></select></div>
-        <div className="field"><label htmlFor="description">Leírás</label><input id="description" name="description" maxLength={10000} /></div>
-        <div className="field"><label htmlFor="ticketName">Jegytípus neve</label><input id="ticketName" name="ticketName" required defaultValue="Belépő" maxLength={50} /></div>
-        <div className="field"><label htmlFor="price">Ár (Ft)</label><input id="price" name="price" type="number" min="0" step="100" required /></div>
-        <div className="field"><label htmlFor="quantity">Jegyek száma</label><input id="quantity" name="quantity" type="number" min="1" required /></div>
+        <TextInput id="title" name="title" labelText="Esemény címe" required minLength={2} maxLength={200} />
+        <TextInput id="location" name="location" labelText="Helyszín" required minLength={2} maxLength={255} />
+        <TextInput id="startTime" name="startTime" labelText="Kezdés" type="datetime-local" required />
+        <TextInput id="endTime" name="endTime" labelText="Befejezés" type="datetime-local" required />
+        <Select id="status" name="status" labelText="Állapot" defaultValue="DRAFT">
+          <SelectItem value="DRAFT" text="Piszkozat" />
+          <SelectItem value="PUBLISHED" text="Közzétéve" />
+        </Select>
+        <TextInput id="description" name="description" labelText="Leírás" maxLength={10000} />
+        <TextInput id="ticketName" name="ticketName" labelText="Jegytípus neve" required defaultValue="Belépő" maxLength={50} />
+        <TextInput id="price" name="price" labelText="Ár (Ft)" type="number" min="0" step="100" required />
+        <TextInput id="quantity" name="quantity" labelText="Jegyek száma" type="number" min="1" required />
       </div>
-      {error && <div className="message error">{error}</div>}
-      <button className="button" disabled={busy}>{busy ? "Mentés…" : "Esemény létrehozása"}</button>
+      {error && <InlineNotification kind="error" lowContrast hideCloseButton title="Nem sikerült létrehozni az eseményt" subtitle={error} />}
+      <Button type="submit" disabled={busy}>{busy ? "Mentés…" : "Esemény létrehozása"}</Button>
     </form>
   );
 }

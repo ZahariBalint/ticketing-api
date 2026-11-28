@@ -2,6 +2,7 @@
 
 import { useState, type FormEvent } from "react";
 import { responseError, useApi } from "@/app/providers";
+import { Button, InlineNotification, TextArea, TextInput } from "@carbon/react";
 
 export function PerformerApplyForm({ eventId }: { eventId: string }) {
   const { request } = useApi();
@@ -48,16 +49,16 @@ export function PerformerApplyForm({ eventId }: { eventId: string }) {
       <span className="eyebrow">Előadói jelentkezés</span>
       <h2 style={{ marginTop: 9 }}>Hozd el a zenéd.</h2>
       <form className="form" onSubmit={submit}>
-        <div className="field"><label htmlFor="stageName">Művésznév / zenekar</label><input id="stageName" name="stageName" required minLength={2} maxLength={100} /></div>
-        <div className="field"><label htmlFor="genre">Műfaj</label><input id="genre" name="genre" required minLength={2} maxLength={50} /></div>
-        <div className="field"><label htmlFor="requestedFee">Tiszteletdíj (Ft)</label><input id="requestedFee" name="requestedFee" type="number" min="0" step="1000" required /></div>
-        <div className="field"><label htmlFor="soundSystem">Hangtechnika</label><input id="soundSystem" name="soundSystem" /></div>
-        <div className="field"><label htmlFor="lighting">Fénytechnika</label><input id="lighting" name="lighting" /></div>
-        <div className="field"><label htmlFor="stageDimensions">Színpad mérete</label><input id="stageDimensions" name="stageDimensions" /></div>
-        <div className="field"><label htmlFor="specialRequests">Egyéb igény</label><textarea id="specialRequests" name="specialRequests" maxLength={2000} /></div>
-        {error && <div className="message error">{error}</div>}
-        {message && <div className="message success">{message}</div>}
-        <button className="button" disabled={busy}>{busy ? "Küldés…" : "Jelentkezés elküldése"}</button>
+        <TextInput id="stageName" name="stageName" labelText="Művésznév / zenekar" required minLength={2} maxLength={100} />
+        <TextInput id="genre" name="genre" labelText="Műfaj" required minLength={2} maxLength={50} />
+        <TextInput id="requestedFee" name="requestedFee" labelText="Tiszteletdíj (Ft)" type="number" min="0" step="1000" required />
+        <TextInput id="soundSystem" name="soundSystem" labelText="Hangtechnika" />
+        <TextInput id="lighting" name="lighting" labelText="Fénytechnika" />
+        <TextInput id="stageDimensions" name="stageDimensions" labelText="Színpad mérete" />
+        <TextArea id="specialRequests" name="specialRequests" labelText="Egyéb igény" maxLength={2000} />
+        {error && <InlineNotification kind="error" lowContrast hideCloseButton title="A jelentkezés nem sikerült" subtitle={error} />}
+        {message && <InlineNotification kind="success" lowContrast hideCloseButton title="Jelentkezés elküldve" subtitle={message} />}
+        <Button type="submit" disabled={busy}>{busy ? "Küldés…" : "Jelentkezés elküldése"}</Button>
       </form>
     </section>
   );

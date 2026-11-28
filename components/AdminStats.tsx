@@ -2,6 +2,8 @@
 
 import { useEffect, useState } from "react";
 import { responseError, useApi } from "@/app/providers";
+import { InlineLoading } from "@carbon/react";
+import { ApiNotification } from "@/components/ApiNotification";
 
 interface Stats {
   postgres: { database: string; users: string; events: string; reservations: string };
@@ -27,8 +29,8 @@ export function AdminStats() {
     return () => { active = false; };
   }, [request]);
 
-  if (error) return <div className="message error">{error}</div>;
-  if (!stats) return <div className="loading">Tárolási adatok betöltése…</div>;
+  if (error) return <ApiNotification kind="error" title="Nem sikerült betölteni a statisztikákat" message={error} />;
+  if (!stats) return <div className="loading"><InlineLoading description="Tárolási adatok betöltése" status="active" /></div>;
   const redisTotal = stats.redis.keyspaceHits + stats.redis.keyspaceMisses;
   const hitRatio = redisTotal ? `${((stats.redis.keyspaceHits / redisTotal) * 100).toFixed(1)}%` : "—";
   return (

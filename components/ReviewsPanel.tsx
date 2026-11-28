@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { responseError, useApi } from "@/app/providers";
+import { Button, InlineNotification, Select, SelectItem, Tag, TextArea } from "@carbon/react";
 
 interface Review {
   id: string;
@@ -59,17 +60,23 @@ export function ReviewsPanel({ eventId, canReview }: { eventId: string; canRevie
       {reviews.map((review) => (
         <div className="application-row" key={review.id}>
           <div><strong>{review.userName || "Résztvevő"}</strong><div className="muted" style={{ fontSize: 12, marginTop: 5 }}>{review.comment}</div></div>
-          <span className="status">{review.rating}/5</span>
+          <Tag type="blue" size="sm">{review.rating}/5</Tag>
         </div>
       ))}
       {canReview && <form className="form" onSubmit={submit} style={{ marginTop: 17 }}>
         <div className="form-grid">
-          <div className="field"><label htmlFor="rating">Értékelés</label><select id="rating" name="rating" defaultValue="5"><option value="5">5 — Kiváló</option><option value="4">4 — Nagyon jó</option><option value="3">3 — Jó</option><option value="2">2 — Közepes</option><option value="1">1 — Gyenge</option></select></div>
-          <div className="field"><label htmlFor="comment">Vélemény</label><textarea id="comment" name="comment" required minLength={2} maxLength={2000} /></div>
+          <Select id="rating" name="rating" labelText="Értékelés" defaultValue="5">
+            <SelectItem value="5" text="5 — Kiváló" />
+            <SelectItem value="4" text="4 — Nagyon jó" />
+            <SelectItem value="3" text="3 — Jó" />
+            <SelectItem value="2" text="2 — Közepes" />
+            <SelectItem value="1" text="1 — Gyenge" />
+          </Select>
+          <TextArea id="comment" name="comment" labelText="Vélemény" required minLength={2} maxLength={2000} />
         </div>
-        {error && <div className="message error">{error}</div>}
-        {message && <div className="message success">{message}</div>}
-        <button className="button">Értékelés elküldése</button>
+        {error && <InlineNotification kind="error" lowContrast hideCloseButton title="Nem sikerült az értékelés" subtitle={error} />}
+        {message && <InlineNotification kind="success" lowContrast hideCloseButton title="Értékelés elküldve" subtitle={message} />}
+        <Button type="submit">Értékelés elküldése</Button>
       </form>}
     </section>
   );

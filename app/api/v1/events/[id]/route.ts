@@ -125,14 +125,16 @@ export async function PATCH(request: Request, context: RouteContext) {
       });
     }
     const merged = { ...existing, ...parsedPatch.data };
-    if (new Date(merged.endTime) <= new Date(merged.startTime)) {
+    const startTime = parsedPatch.data.startTime ?? existing.startTime;
+    const endTime = parsedPatch.data.endTime ?? existing.endTime;
+    if (!startTime || !endTime || new Date(String(endTime)) <= new Date(String(startTime))) {
       throw new ApiError(422, "Invalid event time", "The event end time must be after its start time.");
     }
     const updated = await query(
       `UPDATE events SET title = $2, location = $3, start_time = $4, end_time = $5, status = $6
        WHERE id = $1
        RETURNING id, title, location, start_time AS "startTime", end_time AS "endTime", status`,
-      [id, merged.title, merged.location, merged.startTime, merged.endTime, merged.status],
+      [id, merged.title, merged.location, startTime, endTime, merged.status],
     );
     if (Object.prototype.hasOwnProperty.call(parsedPatch.data, "description")) {
       const db = await getMongoDb();

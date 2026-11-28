@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Providers } from "@/app/providers";
 import { SiteHeader } from "@/components/SiteHeader";
+import "./carbon.scss";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -12,7 +13,7 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="hu">
-      <body>
+      <body className="cds--g10">
         <Providers>
           <SiteHeader />
           <main>{children}</main>

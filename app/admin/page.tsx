@@ -1,7 +1,7 @@
 import { auth } from "@/auth";
 import { redirect } from "next/navigation";
 import { AdminStats } from "@/components/AdminStats";
-import Link from "next/link";
+import { CarbonLinkButton } from "@/components/CarbonLinkButton";
 
 export default async function AdminPage() {
   const session = await auth();
@@ -14,8 +14,8 @@ export default async function AdminPage() {
         <h1>Áttekintés</h1>
         <p>Tárolási diagnosztika és az események, előadói jelentkezések kezelése.</p>
         <div className="inline-actions">
-          <Link className="button" href="/admin/events/new">+ Új esemény</Link>
-          <Link className="button secondary" href="/admin/applications">Jelentkezések kezelése</Link>
+          <CarbonLinkButton href="/admin/events/new">+ Új esemény</CarbonLinkButton>
+          <CarbonLinkButton href="/admin/applications" kind="tertiary">Jelentkezések kezelése</CarbonLinkButton>
         </div>
       </div>
       <AdminStats />

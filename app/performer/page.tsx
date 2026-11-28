@@ -1,6 +1,7 @@
 import { auth } from "@/auth";
 import { redirect } from "next/navigation";
 import { EventList } from "@/components/EventList";
+import { Button } from "@carbon/react";
 
 export default async function PerformerPage() {
   const session = await auth();
@@ -12,7 +13,7 @@ export default async function PerformerPage() {
         <span className="eyebrow">Előadói portál</span>
         <h1>Találkozz a közönségeddel.</h1>
         <p>Böngészd a nyitott eseményeket, küldd be a jelentkezésedet, és kövesd az elbírálást.</p>
-        <a className="button secondary" href="/performer/applications">Jelentkezéseim →</a>
+        <Button href="/performer/applications" kind="tertiary">Jelentkezéseim</Button>
       </div>
       <div className="section-head"><div><span className="eyebrow">Nyitott felhívások</span><h2>Jelentkezési lehetőségek</h2></div></div>
       <EventList />

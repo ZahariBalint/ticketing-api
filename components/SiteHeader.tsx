@@ -2,6 +2,8 @@
 
 import Link from "next/link";
 import { signOut, useSession } from "next-auth/react";
+import { ArrowRight, Logout } from "@carbon/icons-react";
+import { Button } from "@carbon/react";
 
 export function SiteHeader() {
   const { data: session, status } = useSession();
@@ -22,13 +24,13 @@ export function SiteHeader() {
         <div className="nav-user">
           {status === "authenticated" ? (
             <>
-              <span>{session.user.name}</span>
-              <button className="button secondary nav-button" onClick={() => signOut({ callbackUrl: "/" })}>Kilépés</button>
+              <span className="nav-user-name">{session.user.name}</span>
+              <Button kind="ghost" renderIcon={Logout} size="sm" onClick={() => signOut({ callbackUrl: "/" })}>Kilépés</Button>
             </>
           ) : status === "loading" ? (
             <span>...</span>
           ) : (
-            <Link className="button nav-button" href="/login">Belépés</Link>
+            <Button as={Link} href="/login" kind="primary" renderIcon={ArrowRight} size="sm">Belépés</Button>
           )}
         </div>
       </div>

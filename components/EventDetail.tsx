@@ -8,6 +8,8 @@ import { HateoasInspector } from "@/components/HateoasInspector";
 import { TicketSelector } from "@/components/TicketSelector";
 import { PerformerApplyForm } from "@/components/PerformerApplyForm";
 import { ReviewsPanel } from "@/components/ReviewsPanel";
+import { Calendar, Location } from "@carbon/icons-react";
+import { InlineLoading, Tag } from "@carbon/react";
 
 interface EventData {
   id: number;
@@ -41,15 +43,15 @@ export function EventDetail({ id }: { id: string }) {
   }, [id, request]);
 
   if (error) return <div className="shell page"><div className="message error">{error}</div></div>;
-  if (!event) return <div className="shell page loading">Esemény betöltése…</div>;
+  if (!event) return <div className="shell page loading"><InlineLoading description="Esemény betöltése" status="active" /></div>;
   const date = new Date(event.startTime);
 
   return (
     <div className="shell page">
       <div className="page-title">
-        <span className="eyebrow">{event.location}</span>
+        <span className="eyebrow"><Location size={16} /> {event.location}</span>
         <h1>{event.title}</h1>
-        <p>{date.toLocaleString("hu-HU", { dateStyle: "long", timeStyle: "short" })} · {event.status}</p>
+        <p className="event-meta"><Calendar size={16} /> {date.toLocaleString("hu-HU", { dateStyle: "long", timeStyle: "short" })}<Tag type={event.status === "PUBLISHED" ? "green" : "warm-gray"} size="sm">{event.status}</Tag></p>
       </div>
       <div className="detail-layout">
         <div style={{ display: "grid", gap: 18 }}>

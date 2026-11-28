@@ -4,6 +4,9 @@ import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { useApi, responseError } from "@/app/providers";
 import { ReservationTimer } from "@/components/ReservationTimer";
+import { Button, InlineNotification, InlineLoading } from "@carbon/react";
+import { ApiNotification } from "@/components/ApiNotification";
+import { StatusTag } from "@/components/StatusTag";
 
 interface Reservation {
   id: number;
@@ -90,8 +93,8 @@ export function ReservationDetail({ id }: { id: string }) {
     }
   }
 
-  if (error && !reservation) return <div className="shell page"><div className="message error">{error}</div></div>;
-  if (!reservation) return <div className="shell page loading">Foglalás betöltése…</div>;
+  if (error && !reservation) return <div className="shell page"><ApiNotification kind="error" title="A foglalás nem érhető el" message={error} /></div>;
+  if (!reservation) return <div className="shell page loading"><InlineLoading description="Foglalás betöltése" status="active" /></div>;
 
   return (
     <div className="shell page">
@@ -102,20 +105,20 @@ export function ReservationDetail({ id }: { id: string }) {
       </div>
       <div className="detail-layout">
         <section className="panel">
-          <div className="reservation-line"><span className="muted">Állapot</span><span className={`status ${reservation.status}`}>{reservation.status}</span></div>
+          <div className="reservation-line"><span className="muted">Állapot</span><StatusTag status={reservation.status} /></div>
           <div className="reservation-line"><span className="muted">Jegy</span><strong>{reservation.ticketName} · {reservation.quantity} db</strong></div>
           <div className="reservation-line"><span className="muted">Fizetendő</span><strong>{Number(reservation.totalPrice).toLocaleString("hu-HU")} Ft</strong></div>
           {reservation.status === "PENDING" && <div className="reservation-line"><span className="muted">Lejárat</span><ReservationTimer seconds={reservation.secondsRemaining} /></div>}
           <div className="inline-actions" style={{ marginTop: 22 }}>
             {reservation.status === "PENDING" && <>
-              <button className="button" onClick={pay} disabled={busy || !reservation.secondsRemaining}>{busy ? "Folyamatban…" : "Fizetés · demó"}</button>
-              <button className="button danger" onClick={cancel} disabled={busy}>Foglalás lemondása</button>
+              <Button onClick={pay} disabled={busy || !reservation.secondsRemaining}>{busy ? "Folyamatban…" : "Fizetés · demó"}</Button>
+              <Button kind="danger" onClick={cancel} disabled={busy}>Foglalás lemondása</Button>
             </>}
-            {reservation.status === "CONFIRMED" && <button className="button" onClick={downloadTicket}>E-jegy letöltése ↓</button>}
-            <Link className="button secondary" href={`/events/${reservation.eventId}`}>Esemény megtekintése</Link>
+            {reservation.status === "CONFIRMED" && <Button onClick={downloadTicket}>E-jegy letöltése ↓</Button>}
+            <Button as={Link} href={`/events/${reservation.eventId}`} kind="tertiary">Esemény megtekintése</Button>
           </div>
-          {message && <div className="message success" style={{ marginTop: 16 }}>{message}</div>}
-          {error && <div className="message error" style={{ marginTop: 16 }}>{error}</div>}
+          {message && <InlineNotification className="message" kind="success" lowContrast hideCloseButton title="Fizetés sikeres" subtitle={message} />}
+          {error && <InlineNotification className="message" kind="error" lowContrast hideCloseButton title="A művelet nem sikerült" subtitle={error} />}
           <p className="notice">A demó fizetés tesztelési célú, valódi pénzmozgás nem történik.</p>
         </section>
       </div>
