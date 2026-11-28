@@ -1,0 +1,35 @@
+meta {
+  name: Performer application
+  type: http
+  seq: 3
+}
+
+post {
+  url: {{baseUrl}}/api/v1/events/{{eventId}}/applications
+  body: json
+  auth: bearer
+}
+
+headers {
+  Content-Type: application/json
+}
+
+auth:bearer {
+  token: {{performerToken}}
+}
+
+body {
+  {
+    "stageName": "Demo Performer",
+    "genre": "Electronic",
+    "requestedFee": 100000,
+    "technicalRider": {
+      "soundSystem": "32-channel digital mixer",
+      "lighting": "Front wash"
+    }
+  }
+}
+
+assert {
+  res.status: 201
+}

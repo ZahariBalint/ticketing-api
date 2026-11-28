@@ -1,0 +1,16 @@
+meta {
+  name: Get events
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{baseUrl}}/api/v1/events
+  body: none
+  auth: none
+}
+
+assert {
+  res.status: 200
+  res.headers["content-type"]: contains(application/hal+json)
+}

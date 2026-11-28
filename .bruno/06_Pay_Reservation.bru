@@ -1,0 +1,29 @@
+meta {
+  name: Pay reservation (demo)
+  type: http
+  seq: 6
+}
+
+post {
+  url: {{baseUrl}}/api/v1/reservations/{{reservationId}}/payment
+  body: json
+  auth: bearer
+}
+
+headers {
+  Content-Type: application/json
+}
+
+auth:bearer {
+  token: {{userToken}}
+}
+
+body {
+  {
+    "paymentMethod": "DEMO_CARD"
+  }
+}
+
+assert {
+  res.status: 201
+}

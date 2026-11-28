@@ -1,0 +1,30 @@
+meta {
+  name: Create reservation
+  type: http
+  seq: 5
+}
+
+post {
+  url: {{baseUrl}}/api/v1/reservations
+  body: json
+  auth: bearer
+}
+
+headers {
+  Content-Type: application/json
+}
+
+auth:bearer {
+  token: {{userToken}}
+}
+
+body {
+  {
+    "ticketTypeId": {{ticketTypeId}},
+    "quantity": 2
+  }
+}
+
+assert {
+  res.status: 201
+}

@@ -1,0 +1,182 @@
+import { Long } from "mongodb";
+import { z } from "zod";
+import { apiProblem, apiResponse, emptyResponse, etagResponse, parseJson } from "@/lib/api";
+import { getMongoDb } from "@/lib/db/mongodb";
+import { query } from "@/lib/db/postgres";
+import { getOptionalRequestUser, requireRole } from "@/lib/auth-utils";
+import { ApiError } from "@/lib/utils/rfc9457Builder";
+import { hal } from "@/lib/utils/halBuilder";
+
+type RouteContext = { params: Promise<{ id: string }> };
+const idSchema = z.string().regex(/^\d+$/);
+const patchSchema = z.object({
+  title: z.string().trim().min(2).max(200).optional(),
+  location: z.string().trim().min(2).max(255).optional(),
+  startTime: z.string().datetime().optional(),
+  endTime: z.string().datetime().optional(),
+  status: z.enum(["DRAFT", "PUBLISHED", "CANCELLED", "COMPLETED"]).optional(),
+  description: z.string().max(10000).nullable().optional(),
+}).strict();
+
+async function findEvent(id: string) {
+  const result = await query(
+    `SELECT e.id, e.title, e.location, e.start_time AS "startTime",
+            e.end_time AS "endTime", e.status, e.created_at AS "createdAt",
+            COALESCE(
+              json_agg(json_build_object(
+                'id', t.id, 'name', t.name, 'price', t.price,
+                'totalQuantity', t.total_quantity, 'availableQuantity', t.available_quantity
+              )) FILTER (WHERE t.id IS NOT NULL),
+              '[]'
+            ) AS "ticketTypes"
+     FROM events e
+     LEFT JOIN ticket_types t ON t.event_id = e.id
+     WHERE e.id = $1
+     GROUP BY e.id`,
+    [id],
+  );
+  return result.rows[0];
+}
+
+export async function GET(request: Request, context: RouteContext) {
+  try {
+    const { id } = await context.params;
+    if (!idSchema.safeParse(id).success) throw new ApiError(400, "Invalid event ID", "The event ID must be numeric.");
+    const user = await getOptionalRequestUser(request);
+    const event = await findEvent(id);
+    if (!event || (event.status !== "PUBLISHED" && user?.role !== "ROLE_ADMIN")) {
+      throw new ApiError(404, "Event not found", "No visible event exists with this ID.");
+    }
+    const details = await (await getMongoDb()).collection("event_details").findOne({ eventId: Long.fromString(id) });
+    const links = {
+      self: { href: `/api/v1/events/${id}` },
+      collection: { href: "/api/v1/events" },
+      reviews: { href: `/api/v1/events/${id}/reviews` },
+      ...(user?.role === "ROLE_USER" ? { reserve: { href: "/api/v1/reservations", method: "POST" } } : {}),
+      ...(user?.role === "ROLE_PERFORMER" ? { apply: { href: `/api/v1/events/${id}/applications`, method: "POST" } } : {}),
+      ...(user?.role === "ROLE_ADMIN" ? { edit: { href: `/api/v1/events/${id}`, method: "PATCH" } } : {}),
+    };
+    const body = hal({ ...event, description: details?.description || "" }, links);
+    const response = etagResponse(
+      request,
+      body,
+      "postgres+mongo",
+      user ? "private, no-store" : "public, max-age=0, must-revalidate",
+    );
+    if (user) response.headers.set("Cache-Control", "private, no-store");
+    return response;
+  } catch (error) {
+    return apiProblem(request, error);
+  }
+}
+
+export async function HEAD(request: Request, context: RouteContext) {
+  const response = await GET(request, context);
+  return new Response(null, { status: response.status, headers: response.headers });
+}
+
+export async function PUT(request: Request, context: RouteContext) {
+  try {
+    await requireRole(request, ["ROLE_ADMIN"]);
+    const { id } = await context.params;
+    if (!idSchema.safeParse(id).success) throw new ApiError(400, "Invalid event ID", "The event ID must be numeric.");
+    const body = await parseJson(request);
+    const parsed = z.object({
+      title: z.string().trim().min(2).max(200),
+      location: z.string().trim().min(2).max(255),
+      startTime: z.string().datetime(),
+      endTime: z.string().datetime(),
+      status: z.enum(["DRAFT", "PUBLISHED", "CANCELLED", "COMPLETED"]),
+    }).safeParse(body);
+    if (!parsed.success) throw new ApiError(422, "Validation failed", "Provide all event fields to replace the resource.", { errors: parsed.error.flatten().fieldErrors });
+    if (new Date(parsed.data.endTime) <= new Date(parsed.data.startTime)) {
+      throw new ApiError(422, "Invalid event time", "The event end time must be after its start time.");
+    }
+    const updated = await query(
+      `UPDATE events SET title = $2, location = $3, start_time = $4, end_time = $5, status = $6
+       WHERE id = $1
+       RETURNING id, title, location, start_time AS "startTime", end_time AS "endTime", status`,
+      [id, parsed.data.title, parsed.data.location, parsed.data.startTime, parsed.data.endTime, parsed.data.status],
+    );
+    if (!updated.rowCount) throw new ApiError(404, "Event not found", "No event exists with this ID.");
+    return apiResponse(request, hal(updated.rows[0], { self: { href: `/api/v1/events/${id}` } }), 200, "postgres", {
+      "Content-Type": "application/hal+json; charset=utf-8",
+    });
+  } catch (error) {
+    return apiProblem(request, error);
+  }
+}
+
+export async function PATCH(request: Request, context: RouteContext) {
+  try {
+    await requireRole(request, ["ROLE_ADMIN"]);
+    if (!request.headers.get("content-type")?.toLowerCase().startsWith("application/merge-patch+json")) {
+      throw new ApiError(415, "Unsupported Media Type", "Use Content-Type: application/merge-patch+json.");
+    }
+    const { id } = await context.params;
+    if (!idSchema.safeParse(id).success) throw new ApiError(400, "Invalid event ID", "The event ID must be numeric.");
+    const existing = await findEvent(id);
+    if (!existing) throw new ApiError(404, "Event not found", "No event exists with this ID.");
+    const patch = await parseJson(request);
+    const parsedPatch = patchSchema.safeParse(patch);
+    if (!parsedPatch.success || !Object.keys(parsedPatch.data || {}).length) {
+      throw new ApiError(422, "Validation failed", "The merge patch must contain valid event fields.", {
+        errors: parsedPatch.success ? undefined : parsedPatch.error.flatten().fieldErrors,
+      });
+    }
+    const merged = { ...existing, ...parsedPatch.data };
+    if (new Date(merged.endTime) <= new Date(merged.startTime)) {
+      throw new ApiError(422, "Invalid event time", "The event end time must be after its start time.");
+    }
+    const updated = await query(
+      `UPDATE events SET title = $2, location = $3, start_time = $4, end_time = $5, status = $6
+       WHERE id = $1
+       RETURNING id, title, location, start_time AS "startTime", end_time AS "endTime", status`,
+      [id, merged.title, merged.location, merged.startTime, merged.endTime, merged.status],
+    );
+    if (Object.prototype.hasOwnProperty.call(parsedPatch.data, "description")) {
+      const db = await getMongoDb();
+      const description = parsedPatch.data.description;
+      if (description === null) {
+        await db.collection("event_details").updateOne(
+          { eventId: Long.fromString(id) },
+          { $unset: { description: "" }, $setOnInsert: { eventId: Long.fromString(id), performers: [], technicalRider: {} } },
+          { upsert: true },
+        );
+      } else {
+        await db.collection("event_details").updateOne(
+          { eventId: Long.fromString(id) },
+          { $set: { description }, $setOnInsert: { eventId: Long.fromString(id), performers: [], technicalRider: {} } },
+          { upsert: true },
+        );
+      }
+    }
+    return apiResponse(request, hal(updated.rows[0], { self: { href: `/api/v1/events/${id}` } }), 200, "postgres+mongo", {
+      "Content-Type": "application/hal+json; charset=utf-8",
+    });
+  } catch (error) {
+    return apiProblem(request, error);
+  }
+}
+
+export async function DELETE(request: Request, context: RouteContext) {
+  try {
+    await requireRole(request, ["ROLE_ADMIN"]);
+    const { id } = await context.params;
+    if (!idSchema.safeParse(id).success) throw new ApiError(400, "Invalid event ID", "The event ID must be numeric.");
+    let result;
+    try {
+      result = await query("DELETE FROM events WHERE id = $1", [id]);
+    } catch (error) {
+      if (typeof error === "object" && error !== null && "code" in error && error.code === "23503") {
+        throw new ApiError(409, "Event has reservations", "An event with ticket reservations cannot be deleted.");
+      }
+      throw error;
+    }
+    if (!result.rowCount) throw new ApiError(404, "Event not found", "No event exists with this ID.");
+    await (await getMongoDb()).collection("event_details").deleteOne({ eventId: Long.fromString(id) });
+    return emptyResponse(request, 204, {}, "postgres+mongo");
+  } catch (error) {
+    return apiProblem(request, error);
+  }
+}

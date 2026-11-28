@@ -1,0 +1,29 @@
+meta {
+  name: Admin approve application
+  type: http
+  seq: 4
+}
+
+patch {
+  url: {{baseUrl}}/api/v1/admin/applications/{{applicationId}}
+  body: json
+  auth: bearer
+}
+
+headers {
+  Content-Type: application/merge-patch+json
+}
+
+auth:bearer {
+  token: {{adminToken}}
+}
+
+body {
+  {
+    "status": "APPROVED"
+  }
+}
+
+assert {
+  res.status: 200
+}

@@ -1,0 +1,84 @@
+"use client";
+
+import Link from "next/link";
+import { useEffect, useState } from "react";
+import { useSession } from "next-auth/react";
+import { useApi, responseError } from "@/app/providers";
+import { HateoasInspector } from "@/components/HateoasInspector";
+import { TicketSelector } from "@/components/TicketSelector";
+import { PerformerApplyForm } from "@/components/PerformerApplyForm";
+import { ReviewsPanel } from "@/components/ReviewsPanel";
+
+interface EventData {
+  id: number;
+  title: string;
+  location: string;
+  startTime: string;
+  endTime: string;
+  status: string;
+  description?: string;
+  ticketTypes: { id: number; name: string; price: string | number; availableQuantity: number }[];
+  _links: Record<string, { href: string; method?: string }>;
+}
+
+export function EventDetail({ id }: { id: string }) {
+  const { request } = useApi();
+  const { data: session } = useSession();
+  const [event, setEvent] = useState<EventData | null>(null);
+  const [error, setError] = useState("");
+  const [raw, setRaw] = useState<unknown>(null);
+
+  useEffect(() => {
+    let active = true;
+    request(`/api/v1/events/${id}`)
+      .then(async (response) => {
+        if (!response.ok) throw new Error(await responseError(response));
+        const body = await response.json();
+        if (active) { setEvent(body); setRaw(body); }
+      })
+      .catch((reason: unknown) => { if (active) setError(reason instanceof Error ? reason.message : "Az esemény nem tölthető be."); });
+    return () => { active = false; };
+  }, [id, request]);
+
+  if (error) return <div className="shell page"><div className="message error">{error}</div></div>;
+  if (!event) return <div className="shell page loading">Esemény betöltése…</div>;
+  const date = new Date(event.startTime);
+
+  return (
+    <div className="shell page">
+      <div className="page-title">
+        <span className="eyebrow">{event.location}</span>
+        <h1>{event.title}</h1>
+        <p>{date.toLocaleString("hu-HU", { dateStyle: "long", timeStyle: "short" })} · {event.status}</p>
+      </div>
+      <div className="detail-layout">
+        <div style={{ display: "grid", gap: 18 }}>
+          <section className="panel">
+            <span className="eyebrow">Az eseményről</span>
+            <h2 style={{ marginTop: 10 }}>Egy este, ami sokáig veled marad.</h2>
+            <p className="muted" style={{ lineHeight: 1.8 }}>{event.description || "Készülj fel egy különleges élményre. Válaszd ki a jegyedet, és foglald le a helyed még ma."}</p>
+            <div className="reservation-line"><span className="muted">Helyszín</span><strong>{event.location}</strong></div>
+            <div className="reservation-line"><span className="muted">Kezdés</span><strong>{date.toLocaleString("hu-HU", { dateStyle: "medium", timeStyle: "short" })}</strong></div>
+          </section>
+          <HateoasInspector data={raw} />
+          {event.status === "COMPLETED" && <ReviewsPanel eventId={id} canReview={session?.user?.role === "ROLE_USER"} />}
+        </div>
+        <div style={{ display: "grid", gap: 18, alignContent: "start" }}>
+          {session?.user?.role === "ROLE_PERFORMER" ? (
+            <PerformerApplyForm eventId={id} />
+          ) : (
+            <section className="panel">
+              <span className="eyebrow">Jegyek</span>
+              <h2 style={{ marginTop: 9 }}>Biztosítsd a helyed</h2>
+              {session?.user?.role === "ROLE_USER" ? (
+                <TicketSelector ticketTypes={event.ticketTypes} />
+              ) : (
+                <div className="notice"><Link className="text-link" href="/login">Jelentkezz be</Link> jegyfoglaláshoz.</div>
+              )}
+            </section>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}

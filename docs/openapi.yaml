@@ -1,0 +1,218 @@
+openapi: 3.0.3
+info:
+  title: Ticketing REST API
+  version: 1.0.0
+  description: Role-aware HAL API for live event ticketing.
+servers:
+  - url: http://localhost:3000/api/v1
+security:
+  - bearerAuth: []
+paths:
+  /:
+    get:
+      security: []
+      summary: Role-aware HAL API entry point
+      responses:
+        "200":
+          description: HAL root resource
+          content:
+            application/hal+json:
+              schema:
+                $ref: "#/components/schemas/HalResource"
+  /auth/register:
+    post:
+      security: []
+      summary: Register a customer or performer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, password, name]
+              properties:
+                email: { type: string, format: email }
+                password: { type: string, minLength: 8 }
+                name: { type: string, maxLength: 100 }
+                role: { type: string, enum: [ROLE_USER, ROLE_PERFORMER] }
+      responses:
+        "201": { description: Account created }
+        "409": { $ref: "#/components/responses/Problem" }
+  /auth/login:
+    post:
+      security: []
+      summary: Exchange email and password for a JWT
+      responses:
+        "200": { description: Bearer token }
+        "401": { $ref: "#/components/responses/Problem" }
+  /events:
+    get:
+      security: []
+      summary: List published events
+      responses:
+        "200":
+          description: HAL event collection with ETag
+          headers:
+            ETag: { schema: { type: string } }
+          content:
+            application/hal+json:
+              schema:
+                $ref: "#/components/schemas/HalResource"
+        "304": { description: Representation has not changed }
+    post:
+      summary: Create event and ticket types
+      responses:
+        "201": { description: Event created; Location identifies the event }
+        "403": { $ref: "#/components/responses/Problem" }
+  /events/{id}:
+    parameters:
+      - $ref: "#/components/parameters/Id"
+    get:
+      security: []
+      summary: Get an event representation
+      responses:
+        "200": { description: Event with role-aware HAL links }
+        "304": { description: Representation has not changed }
+    put:
+      summary: Replace event fields
+      responses:
+        "200": { description: Event replaced }
+    patch:
+      summary: Apply an RFC 7396 JSON Merge Patch
+      requestBody:
+        required: true
+        content:
+          application/merge-patch+json:
+            schema: { type: object }
+      responses:
+        "200": { description: Event updated }
+        "415": { $ref: "#/components/responses/Problem" }
+    delete:
+      summary: Delete event
+      responses:
+        "204": { description: Event deleted }
+  /events/{id}/applications:
+    parameters:
+      - $ref: "#/components/parameters/Id"
+    post:
+      summary: Apply as a performer and submit a technical rider
+      responses:
+        "201": { description: Application created }
+        "409": { $ref: "#/components/responses/Problem" }
+  /performers/me/applications:
+    get:
+      summary: List the authenticated performer's applications
+      responses:
+        "200": { description: HAL application collection }
+  /admin/applications:
+    get:
+      summary: List applications and rider details
+      responses:
+        "200": { description: Admin application queue }
+  /admin/applications/{id}:
+    parameters:
+      - $ref: "#/components/parameters/Id"
+    patch:
+      summary: Approve or reject an application
+      requestBody:
+        required: true
+        content:
+          application/merge-patch+json:
+            schema:
+              type: object
+              required: [status]
+              properties:
+                status: { type: string, enum: [APPROVED, REJECTED] }
+      responses:
+        "200": { description: Application reviewed }
+  /reservations:
+    post:
+      summary: Reserve tickets for ten minutes
+      responses:
+        "201": { description: Reservation created }
+        "409": { $ref: "#/components/responses/Problem" }
+        "422": { $ref: "#/components/responses/Problem" }
+  /reservations/{id}:
+    parameters:
+      - $ref: "#/components/parameters/Id"
+    get:
+      summary: Get reservation and remaining time
+      responses:
+        "200": { description: Reservation resource }
+    delete:
+      summary: Cancel a pending reservation
+      responses:
+        "200": { description: Reservation cancelled }
+  /reservations/{id}/payment:
+    post:
+      summary: Simulate a payment (no real charge)
+      responses:
+        "201": { description: Reservation confirmed with ticket link }
+        "410": { $ref: "#/components/responses/Problem" }
+  /reservations/{id}/ticket:
+    get:
+      summary: Download a confirmed ticket as JSON
+      responses:
+        "200": { description: Downloadable ticket representation }
+  /events/{id}/reviews:
+    parameters:
+      - $ref: "#/components/parameters/Id"
+    get:
+      security: []
+      summary: List event reviews
+      responses:
+        "200": { description: Review collection }
+    post:
+      summary: Review a completed event after attending
+      responses:
+        "201": { description: Review created }
+        "403": { $ref: "#/components/responses/Problem" }
+  /admin/storage-stats:
+    get:
+      summary: Inspect PostgreSQL, MongoDB and Redis statistics
+      responses:
+        "200": { description: Storage diagnostics }
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  parameters:
+    Id:
+      name: id
+      in: path
+      required: true
+      schema: { type: integer, minimum: 1 }
+  schemas:
+    HalResource:
+      type: object
+      properties:
+        _links:
+          type: object
+          additionalProperties:
+            oneOf:
+              - type: object
+                required: [href]
+                properties:
+                  href: { type: string, format: uri-reference }
+                  method: { type: string }
+                  title: { type: string }
+              - type: array
+                items: { type: object }
+    Problem:
+      type: object
+      required: [type, title, status]
+      properties:
+        type: { type: string, format: uri-reference }
+        title: { type: string }
+        status: { type: integer }
+        detail: { type: string }
+        instance: { type: string, format: uri-reference }
+  responses:
+    Problem:
+      description: RFC 9457 Problem Details response
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/Problem"

@@ -1,0 +1,16 @@
+meta {
+  name: Root HATEOAS
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{baseUrl}}/api/v1
+  body: none
+  auth: none
+}
+
+assert {
+  res.status: 200
+  res.body._links.collection.href: /api/v1/events
+}

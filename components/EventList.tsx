@@ -1,0 +1,30 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { EventCard, type EventCardData } from "@/components/EventCard";
+import { responseError, useApi } from "@/app/providers";
+
+export function EventList() {
+  const { request } = useApi();
+  const [events, setEvents] = useState<EventCardData[]>([]);
+  const [error, setError] = useState("");
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    let active = true;
+    request("/api/v1/events")
+      .then(async (response) => {
+        if (!response.ok) throw new Error(await responseError(response));
+        const body = await response.json();
+        if (active) setEvents(body.events || []);
+      })
+      .catch((reason: unknown) => { if (active) setError(reason instanceof Error ? reason.message : "Események nem tölthetők be."); })
+      .finally(() => { if (active) setLoading(false); });
+    return () => { active = false; };
+  }, [request]);
+
+  if (loading) return <div className="loading">Események betöltése…</div>;
+  if (error) return <div className="message error">{error}</div>;
+  if (!events.length) return <div className="empty"><strong>Még nincs meghirdetett esemény.</strong>Hamarosan új koncertek érkeznek.</div>;
+  return <div className="grid">{events.map((event) => <EventCard key={event.id} event={event} />)}</div>;
+}
