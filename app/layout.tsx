@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { headers } from "next/headers";
 import { Providers } from "@/app/providers";
 import { SiteHeader } from "@/components/SiteHeader/SiteHeader";
 import { Footer } from "@/components/Footer/Footer";
@@ -10,7 +11,11 @@ export const metadata: Metadata = {
   description: "Explore live events, book tickets and manage artist applications.",
 };
 
-export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+export default async function RootLayout({
+  children,
+}: Readonly<{ children: React.ReactNode }>) {
+  await headers();
+
   return (
     <html lang="hu">
       <body className="cds--g10">

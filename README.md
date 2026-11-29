@@ -17,16 +17,12 @@ The Compose configuration uses development-only authentication secrets by defaul
 Copy-Item .env.example .env
 ```
 
-To create an event through the admin UI:
+For local development, Compose seeds an admin account automatically:
 
-1. Register an account at `/register`.
-2. Promote that account to admin in the local development database:
+- Email: `admin@ticketing.local`
+- Password: `admin`
 
-   ```powershell
-   docker compose exec postgres psql -U ticketing -d ticketing -c "UPDATE users SET role = 'ROLE_ADMIN' WHERE user_email = 'your-email@example.com';"
-   ```
-
-3. Sign out and back in, then open `/admin/events/new`.
+Sign in at `/login`, then open `/admin/events/new` to create an event. The password is stored as a bcrypt hash in PostgreSQL. **This well-known development password must never be used in a deployed or publicly accessible environment.**
 
 The database data is stored in Docker volumes and survives container restarts. Stop the services with `Ctrl+C` or `docker compose down`. To intentionally remove all local database data as well, run `docker compose down -v`.
 

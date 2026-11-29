@@ -71,7 +71,7 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
             ? "Hozz létre egy fiókot, és biztosítsd a helyed a következő kedvenc koncerteden."
             : "Lépj be, hogy elérd a jegyeidet és a foglalásaidat."}
         </p>
-        <form className={styles.form} onSubmit={submit}>
+        <form className={styles.form} method="post" onSubmit={submit}>
           {isRegister && (
             <>
               <TextInput
