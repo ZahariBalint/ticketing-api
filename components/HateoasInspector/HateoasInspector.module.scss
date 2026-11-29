@@ -1,7 +1,5 @@
-.json-view {
-  overflow-x: auto;
-  padding: 16px;
-  background: #161616;
-  color: #a6c8ff;
-  font: 12px/1.6 "IBM Plex Mono", Consolas, monospace;
-}
+.panel { padding:24px; background:var(--cds-layer,#fff); box-shadow:0 1px 2px rgba(0,0,0,.06); }
+.panel h2 { margin-bottom:18px; font-size:20px; font-weight:500; }
+.muted { color:var(--cds-text-secondary,#525252); }
+.inlineActions { display:flex; flex-wrap:wrap; align-items:center; gap:10px; }
+.jsonView { overflow-x:auto; padding:16px; background:#161616; color:#a6c8ff; font:12px/1.6 "IBM Plex Mono",Consolas,monospace; }

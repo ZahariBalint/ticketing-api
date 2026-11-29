@@ -1,8 +1,8 @@
-.application-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 15px;
-  padding: 15px 0;
-  border-top: 1px solid var(--cds-border-subtle-01, #e0e0e0);
-}
+.panel { padding:24px; background:var(--cds-layer,#fff); box-shadow:0 1px 2px rgba(0,0,0,.06); }
+.eyebrow { color:#78a9ff; font-size:11px; font-weight:600; letter-spacing:1.2px; text-transform:uppercase; }
+.muted { color:var(--cds-text-secondary,#525252); }
+.applicationRow { display:flex; align-items:center; justify-content:space-between; gap:15px; padding:15px 0; border-top:1px solid var(--cds-border-subtle-01,#e0e0e0); }
+.form { display:grid; gap:20px; }
+.formGrid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:20px 16px; }
+.field { min-width:0; }
+.formWide { grid-column:1/-1; }

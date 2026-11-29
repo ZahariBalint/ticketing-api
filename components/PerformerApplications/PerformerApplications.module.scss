@@ -1,8 +1,6 @@
-.application-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 15px;
-  padding: 15px 0;
-  border-top: 1px solid var(--cds-border-subtle-01, #e0e0e0);
-}
+.loading { padding:30px 0; color:var(--cds-text-secondary,#525252); }
+.empty { padding:34px 20px; border:1px dashed #a8a8a8; color:var(--cds-text-secondary,#525252); text-align:center; }
+.empty strong { display:block; margin-bottom:6px; color:var(--cds-text-primary,#161616); }
+.panel { padding:24px; background:var(--cds-layer,#fff); box-shadow:0 1px 2px rgba(0,0,0,.06); }
+.applicationRow { display:flex; align-items:center; justify-content:space-between; gap:15px; padding:15px 0; border-top:1px solid var(--cds-border-subtle-01,#e0e0e0); }
+.muted { color:var(--cds-text-secondary,#525252); }

@@ -1,5 +1,5 @@
 "use client";
-import "./AuthForm.module.scss";
+import styles from "./AuthForm.module.scss";
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -59,12 +59,12 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
   }
 
   return (
-    <div className="auth-wrap">
-      <section className="auth-card">
-        <span className="eyebrow">{isRegister ? "Új fiók" : "Üdv újra"}</span>
+    <div className={styles.authWrap}>
+      <section className={styles.authCard}>
+        <span className={styles.eyebrow}>{isRegister ? "Új fiók" : "Üdv újra"}</span>
         <h1>{isRegister ? "Legyél ott." : "Jó újra látni."}</h1>
         <p>{isRegister ? "Hozz létre egy fiókot, és biztosítsd a helyed a következő kedvenc koncerteden." : "Lépj be, hogy elérd a jegyeidet és a foglalásaidat."}</p>
-        <form className="form" onSubmit={submit}>
+        <form className={styles.form} onSubmit={submit}>
           {isRegister && (
             <>
               <TextInput id="name" name="name" labelText="Teljes név" autoComplete="name" required minLength={2} maxLength={100} />
@@ -79,13 +79,13 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
           {error && <InlineNotification kind="error" lowContrast hideCloseButton title="Nem sikerült" subtitle={error} />}
           <Button type="submit" disabled={busy}>{busy ? "Folyamatban…" : isRegister ? "Fiók létrehozása" : "Belépés"}</Button>
         </form>
-        <div className="divider">vagy folytatás ezzel</div>
-        <div className="auth-providers">
+        <div className={styles.divider}>vagy folytatás ezzel</div>
+        <div className={styles.authProviders}>
           <Button type="button" kind="tertiary" onClick={() => social("google")}>Folytatás Google-fiókkal</Button>
           <Button type="button" kind="tertiary" onClick={() => social("facebook")}>Folytatás Facebook-fiókkal</Button>
         </div>
-        <p className="notice">
-          {isRegister ? <>Már van fiókod? <Link className="text-link" href="/login">Belépés</Link></> : <>Még nincs fiókod? <Link className="text-link" href="/register">Regisztráció</Link></>}
+        <p className={styles.notice}>
+          {isRegister ? <>Már van fiókod? <Link className={styles.textLink} href="/login">Belépés</Link></> : <>Még nincs fiókod? <Link className={styles.textLink} href="/register">Regisztráció</Link></>}
         </p>
       </section>
     </div>

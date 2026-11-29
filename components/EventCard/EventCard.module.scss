@@ -1,21 +1,13 @@
-.event-card {
-  display: block;
-  overflow: hidden;
-  padding: 0;
-  background: var(--cds-layer, #fff);
-  transition: box-shadow .18s ease, transform .18s ease;
-}
-
-.event-art {
-  position: relative;
-  display: flex;
-  min-height: 155px;
-  align-items: end;
-  overflow: hidden;
-  padding: 16px;
-  background: linear-gradient(128deg, #393939 5%, #0f62fe 100%);
-}
-
-.event-card-body {
-  padding: 18px;
-}
+.eventCard { display:block; overflow:hidden; padding:0; background:var(--cds-layer,#fff); transition:box-shadow .18s ease,transform .18s ease; }
+.eventCard:hover { box-shadow:0 8px 24px rgba(0,0,0,.12); transform:translateY(-2px); }
+.eventArt { position:relative; display:flex; min-height:155px; align-items:end; overflow:hidden; padding:16px; background:linear-gradient(128deg,#393939 5%,#0f62fe 100%); }
+.eventCard:nth-child(3n+2) .eventArt { background:linear-gradient(128deg,#004144 5%,#08bdba 100%); }
+.eventCard:nth-child(3n) .eventArt { background:linear-gradient(128deg,#491d8b 5%,#a56eff 100%); }
+.eventArt::before,.eventArt::after { position:absolute; top:-112px; right:-25px; width:230px; height:230px; border:1px solid rgba(255,255,255,.3); border-radius:50%; content:""; }
+.eventArt::after { top:-65px; right:65px; width:135px; height:135px; }
+.eventDate { z-index:1; padding:6px 9px; background:rgba(22,22,22,.82); color:#fff; font-size:11px; font-weight:600; }
+.eventCardBody { padding:18px; }
+.eventCard h3 { margin:0 0 8px; font-size:18px; font-weight:600; }
+.eventMeta { display:flex; align-items:center; gap:7px; color:var(--cds-text-secondary,#525252); font-size:12px; }
+.cardFoot { display:flex; align-items:center; justify-content:space-between; margin-top:18px; padding-top:13px; border-top:1px solid var(--cds-border-subtle-01,#e0e0e0); }
+.price { font-size:13px; font-weight:600; }

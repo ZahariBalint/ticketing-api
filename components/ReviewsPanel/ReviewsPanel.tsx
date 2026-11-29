@@ -1,5 +1,5 @@
 "use client";
-import "./ReviewsPanel.module.scss";
+import styles from "./ReviewsPanel.module.scss";
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { responseError, useApi } from "@/app/providers";
 import { Button, InlineNotification, Select, SelectItem, Tag, TextArea } from "@carbon/react";
@@ -53,18 +53,18 @@ export function ReviewsPanel({ eventId, canReview }: { eventId: string; canRevie
   }
 
   return (
-    <section className="panel">
-      <span className="eyebrow">Közösségi visszajelzések</span>
+    <section className={styles.panel}>
+      <span className={styles.eyebrow}>Közösségi visszajelzések</span>
       <h2 style={{ marginTop: 9 }}>Értékelések</h2>
-      {!reviews.length && <p className="muted">Még nincs értékelés ehhez az eseményhez.</p>}
+      {!reviews.length && <p className={styles.muted}>Még nincs értékelés ehhez az eseményhez.</p>}
       {reviews.map((review) => (
-        <div className="application-row" key={review.id}>
-          <div><strong>{review.userName || "Résztvevő"}</strong><div className="muted" style={{ fontSize: 12, marginTop: 5 }}>{review.comment}</div></div>
+        <div className={styles.applicationRow} key={review.id}>
+          <div><strong>{review.userName || "Résztvevő"}</strong><div className={styles.muted} style={{ fontSize: 12, marginTop: 5 }}>{review.comment}</div></div>
           <Tag type="blue" size="sm">{review.rating}/5</Tag>
         </div>
       ))}
-      {canReview && <form className="form" onSubmit={submit} style={{ marginTop: 17 }}>
-        <div className="form-grid">
+      {canReview && <form className={styles.form} onSubmit={submit} style={{ marginTop: 17 }}>
+        <div className={styles.formGrid}>
           <Select id="rating" name="rating" labelText="Értékelés" defaultValue="5">
             <SelectItem value="5" text="5 — Kiváló" />
             <SelectItem value="4" text="4 — Nagyon jó" />

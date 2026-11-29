@@ -1,8 +1,8 @@
-.application-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 15px;
-  padding: 15px 0;
-  border-top: 1px solid var(--cds-border-subtle-01, #e0e0e0);
-}
+.panel { padding:24px; background:var(--cds-layer,#fff); box-shadow:0 1px 2px rgba(0,0,0,.06); }
+.sectionHead { display:flex; align-items:end; justify-content:space-between; gap:18px; margin-bottom:25px; }
+.eyebrow { color:#78a9ff; font-size:11px; font-weight:600; letter-spacing:1.2px; text-transform:uppercase; }
+.reservationLine { display:flex; align-items:center; justify-content:space-between; gap:15px; padding:15px 0; border-top:1px solid var(--cds-border-subtle-01,#e0e0e0); }
+.muted { color:var(--cds-text-secondary,#525252); }
+.inlineActions { display:flex; flex-wrap:wrap; align-items:center; gap:10px; }
+.empty { padding:34px 20px; border:1px dashed #a8a8a8; color:var(--cds-text-secondary,#525252); text-align:center; }
+.loading { padding:30px 0; color:var(--cds-text-secondary,#525252); }

@@ -1,5 +1,5 @@
 import { InlineNotification } from "@carbon/react";
-import "./ApiNotification.module.scss";
+import styles from "./ApiNotification.module.scss";
 
 export function ApiNotification({
   kind,
@@ -12,7 +12,7 @@ export function ApiNotification({
 }) {
   return (
     <InlineNotification
-      className="message"
+      className={styles.message}
       hideCloseButton
       kind={kind}
       lowContrast

@@ -1,5 +1,5 @@
 "use client";
-import "./EventList.module.scss";
+import styles from "./EventList.module.scss";
 import { useEffect, useState } from "react";
 import { EventCard, type EventCardData } from "@/components/EventCard/EventCard";
 import { responseError, useApi } from "@/app/providers";
@@ -25,8 +25,8 @@ export function EventList() {
     return () => { active = false; };
   }, [request]);
 
-  if (loading) return <div className="loading"><InlineLoading description="Események betöltése" status="active" /></div>;
+  if (loading) return <div className={styles.loading}><InlineLoading description="Események betöltése" status="active" /></div>;
   if (error) return <ApiNotification kind="error" title="Nem sikerült betölteni az eseményeket" message={error} />;
-  if (!events.length) return <div className="empty"><strong>Még nincs meghirdetett esemény.</strong>Hamarosan új koncertek érkeznek.</div>;
-  return <div className="grid">{events.map((event) => <EventCard key={event.id} event={event} />)}</div>;
+  if (!events.length) return <div className={styles.empty}><strong>Még nincs meghirdetett esemény.</strong>Hamarosan új koncertek érkeznek.</div>;
+  return <div className={styles.grid}>{events.map((event) => <EventCard key={event.id} event={event} />)}</div>;
 }

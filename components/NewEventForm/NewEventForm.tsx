@@ -1,5 +1,5 @@
 "use client";
-import "./NewEventForm.module.scss";
+import styles from "./NewEventForm.module.scss";
 import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { responseError, useApi } from "@/app/providers";
@@ -45,8 +45,8 @@ export function NewEventForm() {
   }
 
   return (
-    <form className="panel form" onSubmit={submit}>
-      <div className="form-grid">
+    <form className={`${styles.panel} ${styles.form}`} onSubmit={submit}>
+      <div className={styles.formGrid}>
         <TextInput id="title" name="title" labelText="Esemény címe" required minLength={2} maxLength={200} />
         <TextInput id="location" name="location" labelText="Helyszín" required minLength={2} maxLength={255} />
         <TextInput id="startTime" name="startTime" labelText="Kezdés" type="datetime-local" required />

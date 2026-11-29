@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { Providers } from "@/app/providers";
 import { SiteHeader } from "@/components/SiteHeader/SiteHeader";
+import { Footer } from "@/components/Footer/Footer";
 import "./carbon.scss";
-import "./globals.css";
+import "./globals.scss";
 
 export const metadata: Metadata = {
   title: "Ticketing — Live experiences, made easy",
@@ -17,12 +17,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         <Providers>
           <SiteHeader />
           <main>{children}</main>
-          <footer className="footer">
-            <div className="shell footer-inner">
-              <span>Ticketing · Élő élmények, egyszerűen.</span>
-              <Link href="/api/v1">REST API · HAL</Link>
-            </div>
-          </footer>
+          <Footer />
         </Providers>
       </body>
     </html>

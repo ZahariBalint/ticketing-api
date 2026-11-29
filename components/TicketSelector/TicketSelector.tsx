@@ -1,5 +1,5 @@
 "use client";
-import "./TicketSelector.module.scss";
+import styles from "./TicketSelector.module.scss";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { responseError, useApi } from "@/app/providers";
@@ -38,13 +38,13 @@ export function TicketSelector({ ticketTypes }: { ticketTypes: TicketType[] }) {
     }
   }
 
-  if (!ready) return <div className="notice">A foglaláshoz jelentkezz be vásárlói fiókoddal.</div>;
+  if (!ready) return <div className={styles.notice}>A foglaláshoz jelentkezz be vásárlói fiókoddal.</div>;
   return (
     <div>
       {ticketTypes.map((ticket) => (
-        <div className="ticket-row" key={ticket.id}>
-          <div><strong>{ticket.name}</strong><div className="muted" style={{ fontSize: 12, marginTop: 5 }}>{Number(ticket.price).toLocaleString("hu-HU")} Ft · {ticket.availableQuantity} elérhető</div></div>
-          <div className="inline-actions">
+        <div className={styles.ticketRow} key={ticket.id}>
+          <div><strong>{ticket.name}</strong><div className={styles.muted} style={{ fontSize: 12, marginTop: 5 }}>{Number(ticket.price).toLocaleString("hu-HU")} Ft · {ticket.availableQuantity} elérhető</div></div>
+          <div className={styles.inlineActions}>
             <Select id={`quantity-${ticket.id}`} labelText="Darabszám" hideLabel name={`quantity-${ticket.id}`} value={quantities[ticket.id] || 1} onChange={(event) => setQuantities((current) => ({ ...current, [ticket.id]: Number(event.target.value) }))}>
               {Array.from({ length: Math.min(10, ticket.availableQuantity) }, (_, index) => <SelectItem value={index + 1} text={`${index + 1} db`} key={index} />)}
             </Select>
@@ -54,7 +54,7 @@ export function TicketSelector({ ticketTypes }: { ticketTypes: TicketType[] }) {
           </div>
         </div>
       ))}
-      {error && <InlineNotification className="message" kind="error" lowContrast hideCloseButton title="A foglalás nem sikerült" subtitle={error} />}
+      {error && <InlineNotification className={styles.message} kind="error" lowContrast hideCloseButton title="A foglalás nem sikerült" subtitle={error} />}
     </div>
   );
 }

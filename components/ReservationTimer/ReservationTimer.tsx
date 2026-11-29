@@ -1,5 +1,5 @@
 "use client";
-import "./ReservationTimer.module.scss";
+import styles from "./ReservationTimer.module.scss";
 import { useEffect, useState } from "react";
 
 export function ReservationTimer({ seconds }: { seconds: number }) {
@@ -19,5 +19,5 @@ export function ReservationTimer({ seconds }: { seconds: number }) {
   }, [seconds]);
   const minutes = Math.floor(remaining / 60).toString().padStart(2, "0");
   const secs = (remaining % 60).toString().padStart(2, "0");
-  return <span className="timer" aria-live="polite">{minutes}:{secs}</span>;
+  return <span className={styles.timer} aria-live="polite">{minutes}:{secs}</span>;
 }

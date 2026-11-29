@@ -1,5 +1,5 @@
 "use client";
-import "./ReservationDetail.module.scss";
+import styles from "./ReservationDetail.module.scss";
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { useApi, responseError } from "@/app/providers";
@@ -98,18 +98,18 @@ export function ReservationDetail({ id }: { id: string }) {
 
   return (
     <div className="shell page">
-      <div className="page-title">
-        <span className="eyebrow">Foglalás #{reservation.id}</span>
+      <div className={styles.pageTitle}>
+        <span className={styles.eyebrow}>Foglalás #{reservation.id}</span>
         <h1>{reservation.status === "CONFIRMED" ? "Ott találkozunk." : "A helyed félretettük."}</h1>
         <p>{reservation.eventTitle} · {reservation.ticketName}</p>
       </div>
-      <div className="detail-layout">
-        <section className="panel">
-          <div className="reservation-line"><span className="muted">Állapot</span><StatusTag status={reservation.status} /></div>
-          <div className="reservation-line"><span className="muted">Jegy</span><strong>{reservation.ticketName} · {reservation.quantity} db</strong></div>
-          <div className="reservation-line"><span className="muted">Fizetendő</span><strong>{Number(reservation.totalPrice).toLocaleString("hu-HU")} Ft</strong></div>
-          {reservation.status === "PENDING" && <div className="reservation-line"><span className="muted">Lejárat</span><ReservationTimer seconds={reservation.secondsRemaining} /></div>}
-          <div className="inline-actions" style={{ marginTop: 22 }}>
+      <div className={styles.detailLayout}>
+        <section className={styles.panel}>
+          <div className={styles.reservationLine}><span className={styles.muted}>Állapot</span><StatusTag status={reservation.status} /></div>
+          <div className={styles.reservationLine}><span className={styles.muted}>Jegy</span><strong>{reservation.ticketName} · {reservation.quantity} db</strong></div>
+          <div className={styles.reservationLine}><span className={styles.muted}>Fizetendő</span><strong>{Number(reservation.totalPrice).toLocaleString("hu-HU")} Ft</strong></div>
+          {reservation.status === "PENDING" && <div className={styles.reservationLine}><span className={styles.muted}>Lejárat</span><ReservationTimer seconds={reservation.secondsRemaining} /></div>}
+          <div className={styles.inlineActions} style={{ marginTop: 22 }}>
             {reservation.status === "PENDING" && <>
               <Button onClick={pay} disabled={busy || !reservation.secondsRemaining}>{busy ? "Folyamatban…" : "Fizetés · demó"}</Button>
               <Button kind="danger" onClick={cancel} disabled={busy}>Foglalás lemondása</Button>
@@ -117,9 +117,9 @@ export function ReservationDetail({ id }: { id: string }) {
             {reservation.status === "CONFIRMED" && <Button onClick={downloadTicket}>E-jegy letöltése ↓</Button>}
             <Button as={Link} href={`/events/${reservation.eventId}`} kind="tertiary">Esemény megtekintése</Button>
           </div>
-          {message && <InlineNotification className="message" kind="success" lowContrast hideCloseButton title="Fizetés sikeres" subtitle={message} />}
-          {error && <InlineNotification className="message" kind="error" lowContrast hideCloseButton title="A művelet nem sikerült" subtitle={error} />}
-          <p className="notice">A demó fizetés tesztelési célú, valódi pénzmozgás nem történik.</p>
+          {message && <InlineNotification className={styles.message} kind="success" lowContrast hideCloseButton title="Fizetés sikeres" subtitle={message} />}
+          {error && <InlineNotification className={styles.message} kind="error" lowContrast hideCloseButton title="A művelet nem sikerült" subtitle={error} />}
+          <p className={styles.notice}>A demó fizetés tesztelési célú, valódi pénzmozgás nem történik.</p>
         </section>
       </div>
     </div>

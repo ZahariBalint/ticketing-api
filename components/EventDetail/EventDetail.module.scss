@@ -1,10 +1,14 @@
-.detail-layout {
-  display: grid;
-  grid-template-columns: minmax(0, 1.5fr) minmax(280px, .75fr);
-  gap: 20px;
-}
-
-.page {
-  min-height: calc(100vh - 135px);
-  padding: 44px 0 78px;
-}
+.loading { padding:30px 0; color:var(--cds-text-secondary,#525252); }
+.error { color:var(--cds-support-error,#da1e28); }
+.pageTitle { margin-bottom:30px; }
+.pageTitle h1 { margin:8px 0; font-size:clamp(32px,4vw,44px); font-weight:400; letter-spacing:-.8px; }
+.eyebrow { color:#78a9ff; font-size:11px; font-weight:600; letter-spacing:1.2px; text-transform:uppercase; }
+.eventMeta { display:flex; align-items:center; gap:7px; color:var(--cds-text-secondary,#525252); font-size:12px; }
+.detailLayout { display:grid; grid-template-columns:minmax(0,1.5fr) minmax(280px,.75fr); gap:20px; }
+.panel { padding:24px; background:var(--cds-layer,#fff); box-shadow:0 1px 2px rgba(0,0,0,.06); }
+.panel h2 { margin-bottom:18px; font-size:20px; font-weight:500; }
+.muted { color:var(--cds-text-secondary,#525252); }
+.reservationLine { display:flex; align-items:center; justify-content:space-between; gap:15px; padding:15px 0; border-top:1px solid var(--cds-border-subtle-01,#e0e0e0); }
+.notice { margin:18px 0; color:var(--cds-text-secondary,#525252); font-size:12px; }
+.textLink:hover { color:#78a9ff; }
+@media (max-width:800px) { .detailLayout { grid-template-columns:1fr; } }

@@ -1,4 +1,6 @@
-.form {
-  display: grid;
-  gap: 20px;
-}
+.panel { padding:24px; background:var(--cds-layer,#fff); box-shadow:0 1px 2px rgba(0,0,0,.06); }
+.eyebrow { color:#78a9ff; font-size:11px; font-weight:600; letter-spacing:1.2px; text-transform:uppercase; }
+.form { display:grid; gap:20px; }
+.formGrid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:20px 16px; }
+.field { min-width:0; }
+.formWide { grid-column:1/-1; }
