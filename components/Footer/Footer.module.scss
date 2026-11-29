@@ -1,17 +1,21 @@
+@use "@carbon/type" as type;
+@use "@carbon/themes" as theme;
+@use "@carbon/layout";
+@use "@carbon/grid/scss/breakpoint" as breakpoint;
 .footer {
-  padding: 22px 0;
-  border-top: 1px solid var(--cds-border-subtle-01, #e0e0e0);
-  color: var(--cds-text-secondary, #525252);
-  font-size: 12px;
+  padding: layout.$spacing-06 0;
+  border-top: 1px solid theme.get("border-subtle-01");
+  color: theme.get("text-secondary");
+  font-size: var(--cds-label-01-font-size);
 }
 
 .footerInner {
   display: flex;
   justify-content: space-between;
-  gap: 20px;
+  gap: layout.$spacing-06;
 }
 
-@media (max-width: 560px) {
+@include breakpoint.breakpoint-down("md") {
   .footerInner {
     flex-direction: column;
   }

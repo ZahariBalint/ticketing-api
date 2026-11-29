@@ -1,3 +1,6 @@
+@use "@carbon/type" as type;
+@use "@carbon/themes" as theme;
+@use "@carbon/layout";
 .button {
   align-items: center;
 }

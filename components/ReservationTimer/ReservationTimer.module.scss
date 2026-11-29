@@ -1,6 +1,9 @@
+@use "@carbon/type" as type;
+@use "@carbon/themes" as theme;
+@use "@carbon/layout";
 .timer {
-  color: var(--cds-support-error, #da1e28);
-  font-size: 24px;
+  color: theme.get("support-error");
+  font-size: var(--cds-heading-04-font-size);
   font-weight: 600;
   font-variant-numeric: tabular-nums;
 }

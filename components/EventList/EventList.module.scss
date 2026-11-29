@@ -1,29 +1,33 @@
+@use "@carbon/type" as type;
+@use "@carbon/themes" as theme;
+@use "@carbon/layout";
+@use "@carbon/grid/scss/breakpoint" as breakpoint;
 .grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 16px;
+  gap: layout.$spacing-05;
 }
 .loading {
-  padding: 30px 0;
-  color: var(--cds-text-secondary, #525252);
+  padding: layout.$spacing-07 0;
+  color: theme.get("text-secondary");
 }
 .empty {
-  padding: 34px 20px;
-  border: 1px dashed #a8a8a8;
-  color: var(--cds-text-secondary, #525252);
+  padding: layout.$spacing-09 layout.$spacing-05;
+  border: 1px dashed theme.get("border-inverse");
+  color: theme.get("text-secondary");
   text-align: center;
 }
 .empty strong {
   display: block;
   margin-bottom: 6px;
-  color: var(--cds-text-primary, #161616);
+  color: theme.get("text-primary");
 }
-@media (max-width: 800px) {
+@include breakpoint.breakpoint-down("lg") {
   .grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
-@media (max-width: 560px) {
+@include breakpoint.breakpoint-down("md") {
   .grid {
     grid-template-columns: 1fr;
   }

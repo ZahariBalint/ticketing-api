@@ -1,67 +1,71 @@
+@use "@carbon/type" as type;
+@use "@carbon/themes" as theme;
+@use "@carbon/layout";
+@use "@carbon/grid/scss/breakpoint" as breakpoint;
 .authWrap {
   display: grid;
   min-height: calc(100vh - 135px);
   place-items: center;
-  padding: 48px 20px 72px;
+  padding: layout.$spacing-08 layout.$spacing-05 layout.$spacing-11;
 }
 .authCard {
   width: min(460px, 100%);
-  padding: 32px;
-  background: var(--cds-layer, #fff);
-  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.1);
+  padding: layout.$spacing-07;
+  background: theme.get("layer-01");
+  box-shadow: 0 layout.$spacing-02 layout.$spacing-04 rgba(22, 22, 22, 0.1);
 }
 .eyebrow {
-  color: #78a9ff;
-  font-size: 11px;
+  color: theme.get("link-primary");
+  font-size: var(--cds-label-01-font-size);
   font-weight: 600;
   letter-spacing: 1.2px;
   text-transform: uppercase;
 }
 .authCard h1 {
   margin: 9px 0;
-  font-size: 31px;
+  font-size: var(--cds-heading-05-font-size);
   font-weight: 400;
   letter-spacing: -0.5px;
 }
 .authCard > p {
   margin-bottom: 24px;
-  color: var(--cds-text-secondary, #525252);
-  font-size: 13px;
-  line-height: 1.65;
+  color: theme.get("text-secondary");
+  font-size: var(--cds-body-01-font-size);
+  line-height: var(--cds-body-02-line-height);
 }
 .form {
   display: grid;
-  gap: 20px;
+  gap: layout.$spacing-06;
 }
 .divider {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: layout.$spacing-04;
   margin: 19px 0;
-  color: var(--cds-text-secondary, #525252);
-  font-size: 12px;
+  color: theme.get("text-secondary");
+  font-size: var(--cds-label-01-font-size);
 }
 .divider::before,
 .divider::after {
   height: 1px;
   flex: 1;
-  background: var(--cds-border-subtle-01, #e0e0e0);
+  background: theme.get("border-subtle-01");
   content: "";
 }
 .authProviders {
   display: grid;
-  gap: 10px;
+  gap: layout.$spacing-03;
 }
 .notice {
-  margin: 18px 0;
-  color: var(--cds-text-secondary, #525252);
-  font-size: 12px;
+  margin: layout.$spacing-05 0;
+  color: theme.get("text-secondary");
+  font-size: var(--cds-label-01-font-size);
 }
 .textLink:hover {
-  color: #78a9ff;
+  color: theme.get("link-primary");
 }
-@media (max-width: 560px) {
+@include breakpoint.breakpoint-down("md") {
   .authCard {
-    padding: 20px;
+    padding: layout.$spacing-05;
   }
 }

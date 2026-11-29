@@ -1,11 +1,14 @@
+@use "@carbon/type" as type;
+@use "@carbon/themes" as theme;
+@use "@carbon/layout";
 .status {
+  @include type.type-style("label-01");
   display: inline-flex;
   align-items: center;
-  min-height: 24px;
-  padding: 0 8px;
-  background: #e8e8e8;
-  color: #393939;
-  font-size: 11px;
+  min-height: layout.$layout-01;
+  padding: 0 layout.$spacing-03;
+  background: theme.get("layer-hover-01");
+  color: theme.get("text-primary");
   font-weight: 600;
   letter-spacing: 0.2px;
 }

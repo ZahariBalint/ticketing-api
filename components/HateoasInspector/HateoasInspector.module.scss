@@ -1,27 +1,30 @@
+@use "@carbon/type" as type;
+@use "@carbon/themes" as theme;
+@use "@carbon/layout";
 .panel {
-  padding: 24px;
-  background: var(--cds-layer, #fff);
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
+  padding: layout.$spacing-06;
+  background: theme.get("layer-01");
+  box-shadow: var(--surface-shadow);
 }
 .panel h2 {
   margin-bottom: 18px;
-  font-size: 20px;
+  font-size: var(--cds-heading-03-font-size);
   font-weight: 500;
 }
 .muted {
-  color: var(--cds-text-secondary, #525252);
+  color: theme.get("text-secondary");
 }
 .inlineActions {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 10px;
+  gap: layout.$spacing-03;
 }
 .jsonView {
   overflow-x: auto;
-  padding: 16px;
-  background: #161616;
-  color: #a6c8ff;
+  padding: layout.$spacing-05;
+  background: theme.get("background-inverse");
+  color: theme.get("link-inverse-hover");
   font:
     12px/1.6 "IBM Plex Mono",
     Consolas,

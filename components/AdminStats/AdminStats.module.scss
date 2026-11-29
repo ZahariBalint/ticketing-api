@@ -1,58 +1,62 @@
+@use "@carbon/type" as type;
+@use "@carbon/themes" as theme;
+@use "@carbon/layout";
+@use "@carbon/grid/scss/breakpoint" as breakpoint;
 .loading {
-  padding: 30px 0;
-  color: var(--cds-text-secondary, #525252);
+  padding: layout.$spacing-07 0;
+  color: theme.get("text-secondary");
 }
 .statGrid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 14px;
+  gap: layout.$spacing-04;
 }
 .statCard {
-  padding: 24px;
-  border-left: 3px solid #0f62fe;
-  background: var(--cds-layer, #fff);
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
+  padding: layout.$spacing-06;
+  border-left: layout.$spacing-02 solid theme.get("interactive");
+  background: theme.get("layer-01");
+  box-shadow: var(--surface-shadow);
 }
 .statCard span {
-  color: var(--cds-text-secondary, #525252);
-  font-size: 12px;
+  color: theme.get("text-secondary");
+  font-size: var(--cds-label-01-font-size);
 }
 .statCard strong {
   display: block;
-  margin: 14px 0 7px;
-  font-size: 28px;
+  margin: layout.$spacing-04 0 7px;
+  font-size: var(--cds-heading-04-font-size);
   font-weight: 400;
   overflow-wrap: anywhere;
 }
 .muted {
-  color: var(--cds-text-secondary, #525252);
+  color: theme.get("text-secondary");
 }
 .panel {
-  padding: 24px;
-  background: var(--cds-layer, #fff);
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
+  padding: layout.$spacing-06;
+  background: theme.get("layer-01");
+  box-shadow: var(--surface-shadow);
 }
 .panel h2 {
   margin-bottom: 18px;
-  font-size: 20px;
+  font-size: var(--cds-heading-03-font-size);
   font-weight: 500;
 }
 .jsonView {
   overflow-x: auto;
-  padding: 16px;
-  background: #161616;
-  color: #a6c8ff;
+  padding: layout.$spacing-05;
+  background: theme.get("background-inverse");
+  color: theme.get("link-inverse-hover");
   font:
     12px/1.6 "IBM Plex Mono",
     Consolas,
     monospace;
 }
-@media (max-width: 560px) {
+@include breakpoint.breakpoint-down("md") {
   .statGrid {
     grid-template-columns: 1fr;
   }
   .panel,
   .statCard {
-    padding: 20px;
+    padding: layout.$spacing-05;
   }
 }

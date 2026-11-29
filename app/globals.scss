@@ -1,3 +1,7 @@
+@use "@carbon/type" as type;
+@use "@carbon/themes" as theme;
+@use "@carbon/layout";
+@use "@carbon/grid/scss/breakpoint" as breakpoint;
 @font-face {
   font-family: "IBM Plex Sans";
   src: url("/fonts/ibm-plex-sans.woff2") format("woff2");
@@ -16,8 +20,9 @@
 
 :root {
   color-scheme: light;
-  --page-width: 1200px;
-  --page-gutter: 32px;
+  --page-width: 75rem;
+  --page-gutter: layout.$spacing-07;
+  --surface-shadow: 0 1px 2px rgba(22, 22, 22, 0.06);
 }
 
 * {
@@ -32,9 +37,9 @@ html {
 body {
   min-height: 100vh;
   margin: 0;
-  background: var(--cds-background, #f4f4f4);
-  color: var(--cds-text-primary, #161616);
-  font-family: "IBM Plex Sans", "Helvetica Neue", Arial, sans-serif;
+  background: theme.get("background");
+  color: theme.get("text-primary");
+  @include type.type-style("body-02");
 }
 
 a {
@@ -78,12 +83,12 @@ h3 {
 .hero {
   position: relative;
   display: flex;
-  min-height: 390px;
+  min-height: layout.$layout-06;
   align-items: center;
   overflow: hidden;
-  padding: 68px 0 72px;
-  background: #161616;
-  color: #f4f4f4;
+  padding: layout.$spacing-10 0 layout.$spacing-11;
+  background: theme.get("background-inverse");
+  color: theme.get("text-inverse");
 }
 
 .hero::after {
@@ -92,7 +97,7 @@ h3 {
   right: max(6%, calc((100vw - var(--page-width)) / 2));
   width: 490px;
   height: 490px;
-  border: 1px solid rgba(120, 169, 255, 0.26);
+  border: 1px solid theme.get("link-inverse");
   border-radius: 50%;
   box-shadow:
     0 0 0 45px rgba(120, 169, 255, 0.035),
@@ -108,68 +113,64 @@ h3 {
 }
 
 .eyebrow {
-  color: #78a9ff;
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 1.2px;
+  @include type.type-style("label-01");
+  color: theme.get("link-inverse");
   text-transform: uppercase;
 }
 
 .hero h1 {
+  @include type.type-style("heading-06", true);
   max-width: 650px;
-  margin: 18px 0;
-  font-size: clamp(42px, 6vw, 72px);
-  font-weight: 400;
+  margin: layout.$spacing-05 0;
   letter-spacing: -2.5px;
   line-height: 1.02;
 }
 
 .hero h1 span {
-  color: #78a9ff;
+  color: theme.get("link-inverse");
 }
 
 .hero p {
+  @include type.type-style("body-02");
   max-width: 485px;
-  color: #c6c6c6;
-  font-size: 15px;
-  line-height: 1.7;
+  color: theme.get("text-secondary");
 }
 
 .hero-actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 12px;
+  gap: layout.$spacing-04;
   margin-top: 28px;
 }
 
 .section {
-  padding: 56px 0 80px;
+  padding: layout.$spacing-09 0 layout.$spacing-12;
 }
 
 .section-head {
   display: flex;
   align-items: end;
   justify-content: space-between;
-  gap: 18px;
+  gap: layout.$spacing-05;
   margin-bottom: 25px;
 }
 
 .section-head h2 {
   margin: 8px 0 0;
-  font-size: 28px;
-  font-weight: 400;
+  font-size: var(--cds-heading-05-font-size);
+  font-weight: var(--cds-heading-05-font-weight);
   letter-spacing: -0.5px;
 }
 
 .section-head p {
   margin: 0;
-  color: var(--cds-text-secondary, #525252);
-  font-size: 13px;
+  color: theme.get("text-secondary");
+  font-size: var(--cds-body-01-font-size);
 }
 
 .page {
   min-height: calc(100vh - 135px);
-  padding: 44px 0 78px;
+  padding: layout.$spacing-08 0 layout.$spacing-11;
 }
 
 .page-title {
@@ -178,25 +179,25 @@ h3 {
 
 .page-title h1 {
   margin: 8px 0;
-  font-size: clamp(32px, 4vw, 44px);
-  font-weight: 400;
+  font-size: clamp(var(--cds-heading-05-font-size), 4vw, var(--cds-heading-06-font-size));
+  font-weight: var(--cds-heading-05-font-weight);
   letter-spacing: -0.8px;
 }
 
 .page-title p {
   max-width: 690px;
-  color: var(--cds-text-secondary, #525252);
-  line-height: 1.65;
+  color: theme.get("text-secondary");
+  line-height: var(--cds-body-02-line-height);
 }
 
 .inline-actions {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 10px;
+  gap: layout.$spacing-03;
 }
 
-@media (max-width: 800px) {
+@include breakpoint.breakpoint-down("lg") {
   .nav-links {
     gap: 13px;
   }
@@ -207,7 +208,7 @@ h3 {
   }
 }
 
-@media (max-width: 560px) {
+@include breakpoint.breakpoint-down("md") {
   :root {
     --page-gutter: 16px;
   }

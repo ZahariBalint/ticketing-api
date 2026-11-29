@@ -1,6 +1,10 @@
+@use "@carbon/type" as type;
+@use "@carbon/themes" as theme;
+@use "@carbon/layout";
+@use "@carbon/grid/scss/breakpoint" as breakpoint;
 .loading {
-  padding: 30px 0;
-  color: var(--cds-text-secondary, #525252);
+  padding: layout.$spacing-07 0;
+  color: theme.get("text-secondary");
 }
 .pageTitle {
   margin-bottom: 30px;
@@ -12,8 +16,8 @@
   letter-spacing: -0.8px;
 }
 .eyebrow {
-  color: #78a9ff;
-  font-size: 11px;
+  color: theme.get("link-primary");
+  font-size: var(--cds-label-01-font-size);
   font-weight: 600;
   letter-spacing: 1.2px;
   text-transform: uppercase;
@@ -21,39 +25,39 @@
 .detailLayout {
   display: grid;
   grid-template-columns: minmax(0, 1.5fr) minmax(280px, 0.75fr);
-  gap: 20px;
+  gap: layout.$spacing-06;
 }
 .panel {
-  padding: 24px;
-  background: var(--cds-layer, #fff);
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
+  padding: layout.$spacing-06;
+  background: theme.get("layer-01");
+  box-shadow: var(--surface-shadow);
 }
 .reservationLine {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 15px;
-  padding: 15px 0;
-  border-top: 1px solid var(--cds-border-subtle-01, #e0e0e0);
+  gap: layout.$spacing-05;
+  padding: layout.$spacing-04 0;
+  border-top: 1px solid theme.get("border-subtle-01");
 }
 .muted {
-  color: var(--cds-text-secondary, #525252);
+  color: theme.get("text-secondary");
 }
 .inlineActions {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 10px;
+  gap: layout.$spacing-03;
 }
 .notice {
-  margin: 18px 0;
-  color: var(--cds-text-secondary, #525252);
-  font-size: 12px;
+  margin: layout.$spacing-05 0;
+  color: theme.get("text-secondary");
+  font-size: var(--cds-label-01-font-size);
 }
 .message {
-  margin: 14px 0;
+  margin: layout.$spacing-04 0;
 }
-@media (max-width: 800px) {
+@include breakpoint.breakpoint-down("lg") {
   .detailLayout {
     grid-template-columns: 1fr;
   }

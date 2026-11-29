@@ -1,61 +1,65 @@
+@use "@carbon/type" as type;
+@use "@carbon/themes" as theme;
+@use "@carbon/layout";
+@use "@carbon/grid/scss/breakpoint" as breakpoint;
 .site-header {
   position: sticky;
   z-index: 20;
   top: 0;
-  height: 64px;
-  border-bottom: 1px solid #393939;
-  background: #161616;
-  color: #f4f4f4;
+  height: layout.$layout-05;
+  border-bottom: 1px solid theme.get("border-inverse");
+  background: theme.get("background-inverse");
+  color: theme.get("text-inverse");
 }
 
 .nav {
   display: flex;
-  min-height: 64px;
+  min-height: layout.$layout-05;
   align-items: center;
   justify-content: space-between;
-  gap: 24px;
+  gap: layout.$spacing-06;
 }
 
 .brand {
+  @include type.type-style("heading-02");
   display: inline-flex;
   align-items: center;
   gap: 11px;
-  font-size: 15px;
   font-weight: 600;
   letter-spacing: 0.1px;
 }
 
 .brandMark {
+  @include type.type-style("heading-02");
   display: grid;
-  width: 28px;
-  height: 28px;
+  width: layout.$layout-01;
+  height: layout.$layout-01;
   place-items: center;
-  background: #0f62fe;
-  color: white;
-  font-size: 15px;
+  background: theme.get("interactive");
+  color: theme.get("text-on-color");
   font-weight: 600;
 }
 
 .navLinks,
 .navUser {
+  @include type.type-style("body-compact-01");
   display: flex;
   align-items: center;
-  gap: 20px;
-  font-size: 13px;
+  gap: layout.$spacing-06;
 }
 
 .navLinks {
   margin-left: auto;
-  color: #c6c6c6;
+  color: theme.get("text-secondary");
 }
 
 .navLinks a:hover {
-  color: #78a9ff;
+  color: theme.get("link-inverse-hover");
 }
 
 .navUser {
-  gap: 12px;
-  color: #c6c6c6;
+  gap: layout.$spacing-04;
+  color: theme.get("text-secondary");
 }
 
 .headerButton {
@@ -73,14 +77,14 @@
   transform: translateY(-50%);
 }
 
-@media (max-width: 560px) {
+@include breakpoint.breakpoint-down("md") {
   .nav {
-    gap: 10px;
+    gap: layout.$spacing-03;
   }
 
   .navLinks {
     gap: 11px;
-    font-size: 11px;
+    font-size: var(--cds-label-01-font-size);
   }
 
   .optional,

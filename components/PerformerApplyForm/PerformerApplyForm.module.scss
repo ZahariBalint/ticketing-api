@@ -1,23 +1,26 @@
+@use "@carbon/type" as type;
+@use "@carbon/themes" as theme;
+@use "@carbon/layout";
 .panel {
-  padding: 24px;
-  background: var(--cds-layer, #fff);
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
+  padding: layout.$spacing-06;
+  background: theme.get("layer-01");
+  box-shadow: var(--surface-shadow);
 }
 .eyebrow {
-  color: #78a9ff;
-  font-size: 11px;
+  color: theme.get("link-primary");
+  font-size: var(--cds-label-01-font-size);
   font-weight: 600;
   letter-spacing: 1.2px;
   text-transform: uppercase;
 }
 .form {
   display: grid;
-  gap: 20px;
+  gap: layout.$spacing-06;
 }
 .formGrid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 20px 16px;
+  gap: layout.$spacing-06 16px;
 }
 .field {
   min-width: 0;
