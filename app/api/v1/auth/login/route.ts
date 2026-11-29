@@ -17,7 +17,8 @@ export async function POST(request: Request) {
       });
     }
     const user = await verifyCredentials(parsed.data.email, parsed.data.password);
-    if (!user) throw new ApiError(401, "Invalid credentials", "The email or password is incorrect.");
+    if (!user)
+      throw new ApiError(401, "Invalid credentials", "The email or password is incorrect.");
     const token = await issueApiToken({
       id: Number(user.id),
       email: user.email,

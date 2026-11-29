@@ -21,15 +21,29 @@ export async function POST(request: Request) {
     const redis = getRedis();
     const user = await requireRole(request, ["ROLE_USER"]);
     const parsed = reservationSchema.safeParse(await parseJson(request));
-    if (!parsed.success) throw new ApiError(422, "Validation failed", "A valid ticket type and quantity (1–10) are required.", { errors: parsed.error.flatten().fieldErrors });
+    if (!parsed.success)
+      throw new ApiError(
+        422,
+        "Validation failed",
+        "A valid ticket type and quantity (1–10) are required.",
+        { errors: parsed.error.flatten().fieldErrors },
+      );
     userLock = `lock:reservation:${user.id}:${parsed.data.ticketTypeId}`;
     inventoryLock = `lock:inventory:${parsed.data.ticketTypeId}`;
 
     if (!(await redis.set(userLock, token, "EX", 600, "NX"))) {
-      throw new ApiError(409, "Reservation in progress", "You already have an active reservation for this ticket type.");
+      throw new ApiError(
+        409,
+        "Reservation in progress",
+        "You already have an active reservation for this ticket type.",
+      );
     }
     if (!(await redis.set(inventoryLock, token, "EX", 30, "NX"))) {
-      throw new ApiError(409, "Inventory busy", "Another reservation is currently updating this ticket inventory.");
+      throw new ApiError(
+        409,
+        "Inventory busy",
+        "Another reservation is currently updating this ticket inventory.",
+      );
     }
 
     const reservation = await transaction(async (client) => {
@@ -41,7 +55,11 @@ export async function POST(request: Request) {
         [parsed.data.ticketTypeId],
       );
       if (!ticket.rowCount || ticket.rows[0].eventStatus !== "PUBLISHED") {
-        throw new ApiError(404, "Ticket type not found", "The requested ticket type is unavailable.");
+        throw new ApiError(
+          404,
+          "Ticket type not found",
+          "The requested ticket type is unavailable.",
+        );
       }
       const stock = await client.query(
         `UPDATE ticket_types SET available_quantity = available_quantity - $2
@@ -49,7 +67,12 @@ export async function POST(request: Request) {
          RETURNING available_quantity`,
         [parsed.data.ticketTypeId, parsed.data.quantity],
       );
-      if (!stock.rowCount) throw new ApiError(422, "Insufficient inventory", "There are not enough tickets available.");
+      if (!stock.rowCount)
+        throw new ApiError(
+          422,
+          "Insufficient inventory",
+          "There are not enough tickets available.",
+        );
 
       const created = await client.query(
         `INSERT INTO reservations (user_id, ticket_type_id, quantity, total_price, status, expires_at, lock_token)
@@ -59,7 +82,10 @@ export async function POST(request: Request) {
                    status, expires_at AS "expiresAt", created_at AS "createdAt"`,
         [user.id, parsed.data.ticketTypeId, parsed.data.quantity, token],
       );
-      await redis.set(`ticket:count:${parsed.data.ticketTypeId}`, String(stock.rows[0].available_quantity));
+      await redis.set(
+        `ticket:count:${parsed.data.ticketTypeId}`,
+        String(stock.rows[0].available_quantity),
+      );
       return created.rows[0];
     });
 
@@ -76,7 +102,10 @@ export async function POST(request: Request) {
       ),
       201,
       "postgres+redis",
-      { Location: `/api/v1/reservations/${reservation.id}`, "Content-Type": "application/hal+json; charset=utf-8" },
+      {
+        Location: `/api/v1/reservations/${reservation.id}`,
+        "Content-Type": "application/hal+json; charset=utf-8",
+      },
     );
   } catch (error) {
     return apiProblem(request, error);

@@ -13,5 +13,9 @@ export function CarbonLinkButton({
   kind?: ButtonKind;
   children: ReactNode;
 }) {
-  return <Button className={styles.button} as={Link} href={href} kind={kind}>{children}</Button>;
+  return (
+    <Button className={styles.button} as={Link} href={href} kind={kind}>
+      {children}
+    </Button>
+  );
 }

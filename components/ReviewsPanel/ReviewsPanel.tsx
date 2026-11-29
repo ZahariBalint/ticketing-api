@@ -27,8 +27,13 @@ export function ReviewsPanel({ eventId, canReview }: { eventId: string; canRevie
 
   useEffect(() => {
     let active = true;
-    load().catch((reason: unknown) => { if (active) setError(reason instanceof Error ? reason.message : "Az értékelések nem tölthetők be."); });
-    return () => { active = false; };
+    load().catch((reason: unknown) => {
+      if (active)
+        setError(reason instanceof Error ? reason.message : "Az értékelések nem tölthetők be.");
+    });
+    return () => {
+      active = false;
+    };
   }, [load]);
 
   async function submit(event: FormEvent<HTMLFormElement>) {
@@ -59,25 +64,57 @@ export function ReviewsPanel({ eventId, canReview }: { eventId: string; canRevie
       {!reviews.length && <p className={styles.muted}>Még nincs értékelés ehhez az eseményhez.</p>}
       {reviews.map((review) => (
         <div className={styles.applicationRow} key={review.id}>
-          <div><strong>{review.userName || "Résztvevő"}</strong><div className={styles.muted} style={{ fontSize: 12, marginTop: 5 }}>{review.comment}</div></div>
-          <Tag type="blue" size="sm">{review.rating}/5</Tag>
+          <div>
+            <strong>{review.userName || "Résztvevő"}</strong>
+            <div className={styles.muted} style={{ fontSize: 12, marginTop: 5 }}>
+              {review.comment}
+            </div>
+          </div>
+          <Tag type="blue" size="sm">
+            {review.rating}/5
+          </Tag>
         </div>
       ))}
-      {canReview && <form className={styles.form} onSubmit={submit} style={{ marginTop: 17 }}>
-        <div className={styles.formGrid}>
-          <Select id="rating" name="rating" labelText="Értékelés" defaultValue="5">
-            <SelectItem value="5" text="5 — Kiváló" />
-            <SelectItem value="4" text="4 — Nagyon jó" />
-            <SelectItem value="3" text="3 — Jó" />
-            <SelectItem value="2" text="2 — Közepes" />
-            <SelectItem value="1" text="1 — Gyenge" />
-          </Select>
-          <TextArea id="comment" name="comment" labelText="Vélemény" required minLength={2} maxLength={2000} />
-        </div>
-        {error && <InlineNotification kind="error" lowContrast hideCloseButton title="Nem sikerült az értékelés" subtitle={error} />}
-        {message && <InlineNotification kind="success" lowContrast hideCloseButton title="Értékelés elküldve" subtitle={message} />}
-        <Button type="submit">Értékelés elküldése</Button>
-      </form>}
+      {canReview && (
+        <form className={styles.form} onSubmit={submit} style={{ marginTop: 17 }}>
+          <div className={styles.formGrid}>
+            <Select id="rating" name="rating" labelText="Értékelés" defaultValue="5">
+              <SelectItem value="5" text="5 — Kiváló" />
+              <SelectItem value="4" text="4 — Nagyon jó" />
+              <SelectItem value="3" text="3 — Jó" />
+              <SelectItem value="2" text="2 — Közepes" />
+              <SelectItem value="1" text="1 — Gyenge" />
+            </Select>
+            <TextArea
+              id="comment"
+              name="comment"
+              labelText="Vélemény"
+              required
+              minLength={2}
+              maxLength={2000}
+            />
+          </div>
+          {error && (
+            <InlineNotification
+              kind="error"
+              lowContrast
+              hideCloseButton
+              title="Nem sikerült az értékelés"
+              subtitle={error}
+            />
+          )}
+          {message && (
+            <InlineNotification
+              kind="success"
+              lowContrast
+              hideCloseButton
+              title="Értékelés elküldve"
+              subtitle={message}
+            />
+          )}
+          <Button type="submit">Értékelés elküldése</Button>
+        </form>
+      )}
     </section>
   );
 }

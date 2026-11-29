@@ -21,7 +21,10 @@ export async function GET(request: Request) {
     const db = await getMongoDb();
     const ids = [...new Set(result.rows.map((row) => String(row.eventId)))];
     const details = ids.length
-      ? await db.collection("event_details").find({ eventId: { $in: ids.map((id) => Long.fromString(id)) } }).toArray()
+      ? await db
+          .collection("event_details")
+          .find({ eventId: { $in: ids.map((id) => Long.fromString(id)) } })
+          .toArray()
       : [];
     const riderByEvent = new Map<string, Record<string, unknown>>(
       details.map((detail) => [String(detail.eventId), detail.riders || {}] as const),
@@ -29,14 +32,20 @@ export async function GET(request: Request) {
     const applications = result.rows.map((row) => ({
       ...row,
       technicalRider: riderByEvent.get(String(row.eventId))?.[String(row.performerId)] || {},
-      _links: { self: { href: `/api/v1/admin/applications/${row.id}` }, event: { href: `/api/v1/events/${row.eventId}` } },
+      _links: {
+        self: { href: `/api/v1/admin/applications/${row.id}` },
+        event: { href: `/api/v1/events/${row.eventId}` },
+      },
     }));
     return apiResponse(
       request,
       hal({ applications }, { self: { href: "/api/v1/admin/applications" } }),
       200,
       "postgres+mongo",
-      { "Content-Type": "application/hal+json; charset=utf-8", "Cache-Control": "private, no-store" },
+      {
+        "Content-Type": "application/hal+json; charset=utf-8",
+        "Cache-Control": "private, no-store",
+      },
     );
   } catch (error) {
     return apiProblem(request, error);

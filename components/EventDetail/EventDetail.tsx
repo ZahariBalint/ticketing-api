@@ -36,34 +36,73 @@ export function EventDetail({ id }: { id: string }) {
       .then(async (response) => {
         if (!response.ok) throw new Error(await responseError(response));
         const body = await response.json();
-        if (active) { setEvent(body); setRaw(body); }
+        if (active) {
+          setEvent(body);
+          setRaw(body);
+        }
       })
-      .catch((reason: unknown) => { if (active) setError(reason instanceof Error ? reason.message : "Az esemény nem tölthető be."); });
-    return () => { active = false; };
+      .catch((reason: unknown) => {
+        if (active)
+          setError(reason instanceof Error ? reason.message : "Az esemény nem tölthető be.");
+      });
+    return () => {
+      active = false;
+    };
   }, [id, request]);
 
-  if (error) return <div className="shell page"><div className={styles.error}>{error}</div></div>;
-  if (!event) return <div className="shell page loading"><InlineLoading description="Esemény betöltése" status="active" /></div>;
+  if (error)
+    return (
+      <div className="shell page">
+        <div className={styles.error}>{error}</div>
+      </div>
+    );
+  if (!event)
+    return (
+      <div className="shell page loading">
+        <InlineLoading description="Esemény betöltése" status="active" />
+      </div>
+    );
   const date = new Date(event.startTime);
 
   return (
     <div className="shell page">
       <div className={styles.pageTitle}>
-        <span className={styles.eyebrow}><Location size={16} /> {event.location}</span>
+        <span className={styles.eyebrow}>
+          <Location size={16} /> {event.location}
+        </span>
         <h1>{event.title}</h1>
-        <p className={styles.eventMeta}><Calendar size={16} /> {date.toLocaleString("hu-HU", { dateStyle: "long", timeStyle: "short" })}<Tag type={event.status === "PUBLISHED" ? "green" : "warm-gray"} size="sm">{event.status}</Tag></p>
+        <p className={styles.eventMeta}>
+          <Calendar size={16} />{" "}
+          {date.toLocaleString("hu-HU", { dateStyle: "long", timeStyle: "short" })}
+          <Tag type={event.status === "PUBLISHED" ? "green" : "warm-gray"} size="sm">
+            {event.status}
+          </Tag>
+        </p>
       </div>
       <div className={styles.detailLayout}>
         <div style={{ display: "grid", gap: 18 }}>
           <section className={styles.panel}>
             <span className={styles.eyebrow}>Az eseményről</span>
             <h2 style={{ marginTop: 10 }}>Egy este, ami sokáig veled marad.</h2>
-            <p className={styles.muted} style={{ lineHeight: 1.8 }}>{event.description || "Készülj fel egy különleges élményre. Válaszd ki a jegyedet, és foglald le a helyed még ma."}</p>
-            <div className={styles.reservationLine}><span className={styles.muted}>Helyszín</span><strong>{event.location}</strong></div>
-            <div className={styles.reservationLine}><span className={styles.muted}>Kezdés</span><strong>{date.toLocaleString("hu-HU", { dateStyle: "medium", timeStyle: "short" })}</strong></div>
+            <p className={styles.muted} style={{ lineHeight: 1.8 }}>
+              {event.description ||
+                "Készülj fel egy különleges élményre. Válaszd ki a jegyedet, és foglald le a helyed még ma."}
+            </p>
+            <div className={styles.reservationLine}>
+              <span className={styles.muted}>Helyszín</span>
+              <strong>{event.location}</strong>
+            </div>
+            <div className={styles.reservationLine}>
+              <span className={styles.muted}>Kezdés</span>
+              <strong>
+                {date.toLocaleString("hu-HU", { dateStyle: "medium", timeStyle: "short" })}
+              </strong>
+            </div>
           </section>
           <HateoasInspector data={raw} />
-          {event.status === "COMPLETED" && <ReviewsPanel eventId={id} canReview={session?.user?.role === "ROLE_USER"} />}
+          {event.status === "COMPLETED" && (
+            <ReviewsPanel eventId={id} canReview={session?.user?.role === "ROLE_USER"} />
+          )}
         </div>
         <div style={{ display: "grid", gap: 18, alignContent: "start" }}>
           {session?.user?.role === "ROLE_PERFORMER" ? (
@@ -75,7 +114,12 @@ export function EventDetail({ id }: { id: string }) {
               {session?.user?.role === "ROLE_USER" ? (
                 <TicketSelector ticketTypes={event.ticketTypes} />
               ) : (
-                <div className={styles.notice}><Link className={styles.textLink} href="/login">Jelentkezz be</Link> jegyfoglaláshoz.</div>
+                <div className={styles.notice}>
+                  <Link className={styles.textLink} href="/login">
+                    Jelentkezz be
+                  </Link>{" "}
+                  jegyfoglaláshoz.
+                </div>
               )}
             </section>
           )}

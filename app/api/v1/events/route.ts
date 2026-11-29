@@ -50,10 +50,13 @@ export async function GET(request: Request) {
         item: { href: `/api/v1/events/${event.id}` },
       }),
     );
-    const body = hal({ count: events.length, events }, {
-      self: { href: "/api/v1/events" },
-      collection: { href: "/api/v1/events" },
-    });
+    const body = hal(
+      { count: events.length, events },
+      {
+        self: { href: "/api/v1/events" },
+        collection: { href: "/api/v1/events" },
+      },
+    );
     const response = etagResponse(request, body, "postgres", "public, max-age=0, must-revalidate");
     if (user) response.headers.set("Cache-Control", "private, no-store");
     return response;
@@ -77,7 +80,11 @@ export async function POST(request: Request) {
       });
     }
     if (new Date(parsed.data.endTime) <= new Date(parsed.data.startTime)) {
-      throw new ApiError(422, "Invalid event time", "The event end time must be after its start time.");
+      throw new ApiError(
+        422,
+        "Invalid event time",
+        "The event end time must be after its start time.",
+      );
     }
 
     const event = await transaction(async (client) => {
@@ -85,7 +92,13 @@ export async function POST(request: Request) {
         `INSERT INTO events (title, location, start_time, end_time, status)
          VALUES ($1, $2, $3, $4, $5)
          RETURNING id, title, location, start_time AS "startTime", end_time AS "endTime", status`,
-        [parsed.data.title, parsed.data.location, parsed.data.startTime, parsed.data.endTime, parsed.data.status],
+        [
+          parsed.data.title,
+          parsed.data.location,
+          parsed.data.startTime,
+          parsed.data.endTime,
+          parsed.data.status,
+        ],
       );
       const id = created.rows[0].id;
       const tickets = [];
@@ -106,7 +119,11 @@ export async function POST(request: Request) {
         { eventId: Long.fromString(String(event.id)) },
         {
           $set: parsed.data.description ? { description: parsed.data.description } : {},
-          $setOnInsert: { eventId: Long.fromString(String(event.id)), performers: [], technicalRider: {} },
+          $setOnInsert: {
+            eventId: Long.fromString(String(event.id)),
+            performers: [],
+            technicalRider: {},
+          },
         },
         { upsert: true },
       );
@@ -120,10 +137,16 @@ export async function POST(request: Request) {
     }
     return apiResponse(
       request,
-      hal(event, { self: { href: `/api/v1/events/${event.id}` }, collection: { href: "/api/v1/events" } }),
+      hal(event, {
+        self: { href: `/api/v1/events/${event.id}` },
+        collection: { href: "/api/v1/events" },
+      }),
       201,
       "postgres",
-      { Location: `/api/v1/events/${event.id}`, "Content-Type": "application/hal+json; charset=utf-8" },
+      {
+        Location: `/api/v1/events/${event.id}`,
+        "Content-Type": "application/hal+json; charset=utf-8",
+      },
     );
   } catch (error) {
     return apiProblem(request, error);

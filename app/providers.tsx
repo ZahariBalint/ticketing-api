@@ -41,28 +41,36 @@ function ApiTokenProvider({ children }: { children: ReactNode }) {
         if (active) setTokenReady(true);
       });
 
-    return () => { active = false; };
+    return () => {
+      active = false;
+    };
   }, [status]);
 
-  const request = useCallback(async (input: RequestInfo | URL, init: RequestInit = {}) => {
-    const requestHeaders = new Headers(init.headers);
-    if (token) requestHeaders.set("Authorization", `Bearer ${token}`);
-    const response = await fetch(input, { ...init, headers: requestHeaders });
-    if (response.status !== 401 || !token) return response;
+  const request = useCallback(
+    async (input: RequestInfo | URL, init: RequestInit = {}) => {
+      const requestHeaders = new Headers(init.headers);
+      if (token) requestHeaders.set("Authorization", `Bearer ${token}`);
+      const response = await fetch(input, { ...init, headers: requestHeaders });
+      if (response.status !== 401 || !token) return response;
 
-    const refreshed = await fetch("/api/v1/auth/token", { cache: "no-store" });
-    if (!refreshed.ok) return response;
-    const tokenBody = await refreshed.json();
-    setToken(tokenBody.accessToken);
-    requestHeaders.set("Authorization", `Bearer ${tokenBody.accessToken}`);
-    return fetch(input, { ...init, headers: requestHeaders });
-  }, [token]);
+      const refreshed = await fetch("/api/v1/auth/token", { cache: "no-store" });
+      if (!refreshed.ok) return response;
+      const tokenBody = await refreshed.json();
+      setToken(tokenBody.accessToken);
+      requestHeaders.set("Authorization", `Bearer ${tokenBody.accessToken}`);
+      return fetch(input, { ...init, headers: requestHeaders });
+    },
+    [token],
+  );
 
-  const value = useMemo(() => ({
-    token,
-    ready: status !== "loading" && tokenReady,
-    request,
-  }), [request, status, token, tokenReady]);
+  const value = useMemo(
+    () => ({
+      token,
+      ready: status !== "loading" && tokenReady,
+      request,
+    }),
+    [request, status, token, tokenReady],
+  );
 
   return <ApiContext.Provider value={value}>{children}</ApiContext.Provider>;
 }

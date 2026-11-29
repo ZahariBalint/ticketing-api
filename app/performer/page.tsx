@@ -13,9 +13,16 @@ export default async function PerformerPage() {
         <span className="eyebrow">Előadói portál</span>
         <h1>Találkozz a közönségeddel.</h1>
         <p>Böngészd a nyitott eseményeket, küldd be a jelentkezésedet, és kövesd az elbírálást.</p>
-        <Button href="/performer/applications" kind="tertiary">Jelentkezéseim</Button>
+        <Button href="/performer/applications" kind="tertiary">
+          Jelentkezéseim
+        </Button>
       </div>
-      <div className="section-head"><div><span className="eyebrow">Nyitott felhívások</span><h2>Jelentkezési lehetőségek</h2></div></div>
+      <div className="section-head">
+        <div>
+          <span className="eyebrow">Nyitott felhívások</span>
+          <h2>Jelentkezési lehetőségek</h2>
+        </div>
+      </div>
       <EventList />
     </div>
   );

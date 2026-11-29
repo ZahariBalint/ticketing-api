@@ -20,13 +20,39 @@ export function EventList() {
         const body = await response.json();
         if (active) setEvents(body.events || []);
       })
-      .catch((reason: unknown) => { if (active) setError(reason instanceof Error ? reason.message : "Események nem tölthetők be."); })
-      .finally(() => { if (active) setLoading(false); });
-    return () => { active = false; };
+      .catch((reason: unknown) => {
+        if (active)
+          setError(reason instanceof Error ? reason.message : "Események nem tölthetők be.");
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => {
+      active = false;
+    };
   }, [request]);
 
-  if (loading) return <div className={styles.loading}><InlineLoading description="Események betöltése" status="active" /></div>;
-  if (error) return <ApiNotification kind="error" title="Nem sikerült betölteni az eseményeket" message={error} />;
-  if (!events.length) return <div className={styles.empty}><strong>Még nincs meghirdetett esemény.</strong>Hamarosan új koncertek érkeznek.</div>;
-  return <div className={styles.grid}>{events.map((event) => <EventCard key={event.id} event={event} />)}</div>;
+  if (loading)
+    return (
+      <div className={styles.loading}>
+        <InlineLoading description="Események betöltése" status="active" />
+      </div>
+    );
+  if (error)
+    return (
+      <ApiNotification kind="error" title="Nem sikerült betölteni az eseményeket" message={error} />
+    );
+  if (!events.length)
+    return (
+      <div className={styles.empty}>
+        <strong>Még nincs meghirdetett esemény.</strong>Hamarosan új koncertek érkeznek.
+      </div>
+    );
+  return (
+    <div className={styles.grid}>
+      {events.map((event) => (
+        <EventCard key={event.id} event={event} />
+      ))}
+    </div>
+  );
 }

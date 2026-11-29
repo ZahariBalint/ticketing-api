@@ -49,16 +49,61 @@ export function PerformerApplyForm({ eventId }: { eventId: string }) {
       <span className={styles.eyebrow}>Előadói jelentkezés</span>
       <h2 style={{ marginTop: 9 }}>Hozd el a zenéd.</h2>
       <form className={styles.form} onSubmit={submit}>
-        <TextInput id="stageName" name="stageName" labelText="Művésznév / zenekar" required minLength={2} maxLength={100} />
-        <TextInput id="genre" name="genre" labelText="Műfaj" required minLength={2} maxLength={50} />
-        <TextInput id="requestedFee" name="requestedFee" labelText="Tiszteletdíj (Ft)" type="number" min="0" step="1000" required />
+        <TextInput
+          id="stageName"
+          name="stageName"
+          labelText="Művésznév / zenekar"
+          required
+          minLength={2}
+          maxLength={100}
+        />
+        <TextInput
+          id="genre"
+          name="genre"
+          labelText="Műfaj"
+          required
+          minLength={2}
+          maxLength={50}
+        />
+        <TextInput
+          id="requestedFee"
+          name="requestedFee"
+          labelText="Tiszteletdíj (Ft)"
+          type="number"
+          min="0"
+          step="1000"
+          required
+        />
         <TextInput id="soundSystem" name="soundSystem" labelText="Hangtechnika" />
         <TextInput id="lighting" name="lighting" labelText="Fénytechnika" />
         <TextInput id="stageDimensions" name="stageDimensions" labelText="Színpad mérete" />
-        <TextArea id="specialRequests" name="specialRequests" labelText="Egyéb igény" maxLength={2000} />
-        {error && <InlineNotification kind="error" lowContrast hideCloseButton title="A jelentkezés nem sikerült" subtitle={error} />}
-        {message && <InlineNotification kind="success" lowContrast hideCloseButton title="Jelentkezés elküldve" subtitle={message} />}
-        <Button type="submit" disabled={busy}>{busy ? "Küldés…" : "Jelentkezés elküldése"}</Button>
+        <TextArea
+          id="specialRequests"
+          name="specialRequests"
+          labelText="Egyéb igény"
+          maxLength={2000}
+        />
+        {error && (
+          <InlineNotification
+            kind="error"
+            lowContrast
+            hideCloseButton
+            title="A jelentkezés nem sikerült"
+            subtitle={error}
+          />
+        )}
+        {message && (
+          <InlineNotification
+            kind="success"
+            lowContrast
+            hideCloseButton
+            title="Jelentkezés elküldve"
+            subtitle={message}
+          />
+        )}
+        <Button type="submit" disabled={busy}>
+          {busy ? "Küldés…" : "Jelentkezés elküldése"}
+        </Button>
       </form>
     </section>
   );

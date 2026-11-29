@@ -43,7 +43,14 @@ export async function POST(request: Request) {
     );
   } catch (error) {
     if (typeof error === "object" && error !== null && "code" in error && error.code === "23505") {
-      return apiProblem(request, new ApiError(409, "Account already exists", "An account with this email is already registered."));
+      return apiProblem(
+        request,
+        new ApiError(
+          409,
+          "Account already exists",
+          "An account with this email is already registered.",
+        ),
+      );
     }
     return apiProblem(request, error);
   }

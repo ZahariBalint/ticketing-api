@@ -35,9 +35,17 @@ export function AdminApplicationReview() {
 
   useEffect(() => {
     let active = true;
-    load().catch((reason: unknown) => { if (active) setError(reason instanceof Error ? reason.message : "A jelentkezések nem tölthetők be."); })
-      .finally(() => { if (active) setLoading(false); });
-    return () => { active = false; };
+    load()
+      .catch((reason: unknown) => {
+        if (active)
+          setError(reason instanceof Error ? reason.message : "A jelentkezések nem tölthetők be.");
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => {
+      active = false;
+    };
   }, [load]);
 
   async function decide(id: number, status: "APPROVED" | "REJECTED") {
@@ -58,9 +66,26 @@ export function AdminApplicationReview() {
     }
   }
 
-  if (loading) return <div className={styles.loading}><InlineLoading description="Jelentkezések betöltése" status="active" /></div>;
-  if (error && !applications.length) return <ApiNotification kind="error" title="Nem sikerült betölteni a jelentkezéseket" message={error} />;
-  if (!applications.length) return <div className={styles.empty}><strong>Nincs elbírálandó jelentkezés.</strong>Az új kérelmek itt jelennek meg.</div>;
+  if (loading)
+    return (
+      <div className={styles.loading}>
+        <InlineLoading description="Jelentkezések betöltése" status="active" />
+      </div>
+    );
+  if (error && !applications.length)
+    return (
+      <ApiNotification
+        kind="error"
+        title="Nem sikerült betölteni a jelentkezéseket"
+        message={error}
+      />
+    );
+  if (!applications.length)
+    return (
+      <div className={styles.empty}>
+        <strong>Nincs elbírálandó jelentkezés.</strong>Az új kérelmek itt jelennek meg.
+      </div>
+    );
 
   return (
     <div style={{ display: "grid", gap: 14 }}>
@@ -68,15 +93,51 @@ export function AdminApplicationReview() {
       {applications.map((application) => (
         <article className={styles.panel} key={application.id}>
           <div className={styles.sectionHead}>
-            <div><span className={styles.eyebrow}>{application.eventTitle}</span><h2 style={{ marginTop: 8, marginBottom: 5 }}>{application.stageName}</h2><p>{application.genre} · {application.performerEmail}</p></div>
+            <div>
+              <span className={styles.eyebrow}>{application.eventTitle}</span>
+              <h2 style={{ marginTop: 8, marginBottom: 5 }}>{application.stageName}</h2>
+              <p>
+                {application.genre} · {application.performerEmail}
+              </p>
+            </div>
             <StatusTag status={application.status} />
           </div>
-          <div className={styles.reservationLine}><span className={styles.muted}>Igényelt tiszteletdíj</span><strong>{Number(application.requestedFee).toLocaleString("hu-HU")} Ft</strong></div>
-          <div className={styles.reservationLine}><span className={styles.muted}>Technikai rider</span><div>{Object.entries(application.technicalRider || {}).filter(([, value]) => value).map(([key, value]) => <div key={key} style={{ textAlign: "right" }}><span className={styles.muted}>{key}: </span>{value}</div>)}</div></div>
-          {application.status === "PENDING" && <div className={styles.inlineActions} style={{ marginTop: 17 }}>
-            <Button size="sm" onClick={() => decide(application.id, "APPROVED")} disabled={busy === application.id}>Jóváhagyás</Button>
-            <Button kind="danger" size="sm" onClick={() => decide(application.id, "REJECTED")} disabled={busy === application.id}>Elutasítás</Button>
-          </div>}
+          <div className={styles.reservationLine}>
+            <span className={styles.muted}>Igényelt tiszteletdíj</span>
+            <strong>{Number(application.requestedFee).toLocaleString("hu-HU")} Ft</strong>
+          </div>
+          <div className={styles.reservationLine}>
+            <span className={styles.muted}>Technikai rider</span>
+            <div>
+              {Object.entries(application.technicalRider || {})
+                .filter(([, value]) => value)
+                .map(([key, value]) => (
+                  <div key={key} style={{ textAlign: "right" }}>
+                    <span className={styles.muted}>{key}: </span>
+                    {value}
+                  </div>
+                ))}
+            </div>
+          </div>
+          {application.status === "PENDING" && (
+            <div className={styles.inlineActions} style={{ marginTop: 17 }}>
+              <Button
+                size="sm"
+                onClick={() => decide(application.id, "APPROVED")}
+                disabled={busy === application.id}
+              >
+                Jóváhagyás
+              </Button>
+              <Button
+                kind="danger"
+                size="sm"
+                onClick={() => decide(application.id, "REJECTED")}
+                disabled={busy === application.id}
+              >
+                Elutasítás
+              </Button>
+            </div>
+          )}
         </article>
       ))}
     </div>

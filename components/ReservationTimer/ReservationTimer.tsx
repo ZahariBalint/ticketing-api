@@ -17,7 +17,13 @@ export function ReservationTimer({ seconds }: { seconds: number }) {
     }, 1000);
     return () => window.clearInterval(timer);
   }, [seconds]);
-  const minutes = Math.floor(remaining / 60).toString().padStart(2, "0");
+  const minutes = Math.floor(remaining / 60)
+    .toString()
+    .padStart(2, "0");
   const secs = (remaining % 60).toString().padStart(2, "0");
-  return <span className={styles.timer} aria-live="polite">{minutes}:{secs}</span>;
+  return (
+    <span className={styles.timer} aria-live="polite">
+      {minutes}:{secs}
+    </span>
+  );
 }

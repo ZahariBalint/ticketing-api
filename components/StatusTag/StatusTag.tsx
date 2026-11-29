@@ -14,5 +14,9 @@ const statusTypes: Record<string, "blue" | "green" | "red" | "warm-gray" | "purp
 };
 
 export function StatusTag({ status }: { status: string }) {
-  return <Tag className={styles.status} type={statusTypes[status] || "gray"} size="sm">{status}</Tag>;
+  return (
+    <Tag className={styles.status} type={statusTypes[status] || "gray"} size="sm">
+      {status}
+    </Tag>
+  );
 }

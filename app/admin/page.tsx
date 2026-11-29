@@ -15,7 +15,9 @@ export default async function AdminPage() {
         <p>Tárolási diagnosztika és az események, előadói jelentkezések kezelése.</p>
         <div className="inline-actions">
           <CarbonLinkButton href="/admin/events/new">+ Új esemény</CarbonLinkButton>
-          <CarbonLinkButton href="/admin/applications" kind="tertiary">Jelentkezések kezelése</CarbonLinkButton>
+          <CarbonLinkButton href="/admin/applications" kind="tertiary">
+            Jelentkezések kezelése
+          </CarbonLinkButton>
         </div>
       </div>
       <AdminStats />

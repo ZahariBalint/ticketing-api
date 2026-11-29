@@ -8,7 +8,11 @@ export default async function AdminApplicationsPage() {
   if (session.user.role !== "ROLE_ADMIN") redirect("/");
   return (
     <div className="shell page">
-      <div className="page-title"><span className="eyebrow">Admin · előadók</span><h1>Jelentkezések</h1><p>Nézd át az előadói jelentkezéseket és a technikai ridereket.</p></div>
+      <div className="page-title">
+        <span className="eyebrow">Admin · előadók</span>
+        <h1>Jelentkezések</h1>
+        <p>Nézd át az előadói jelentkezéseket és a technikai ridereket.</p>
+      </div>
       <AdminApplicationReview />
     </div>
   );

@@ -1,5 +1,25 @@
-.notice { margin:18px 0; color:var(--cds-text-secondary,#525252); font-size:12px; }
-.ticketRow { display:flex; align-items:center; justify-content:space-between; gap:15px; padding:15px 0; border-top:1px solid var(--cds-border-subtle-01,#e0e0e0); }
-.muted { color:var(--cds-text-secondary,#525252); }
-.inlineActions { display:flex; flex-wrap:wrap; align-items:center; gap:10px; }
-.message { margin:14px 0; }
+.notice {
+  margin: 18px 0;
+  color: var(--cds-text-secondary, #525252);
+  font-size: 12px;
+}
+.ticketRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+  padding: 15px 0;
+  border-top: 1px solid var(--cds-border-subtle-01, #e0e0e0);
+}
+.muted {
+  color: var(--cds-text-secondary, #525252);
+}
+.inlineActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+.message {
+  margin: 14px 0;
+}

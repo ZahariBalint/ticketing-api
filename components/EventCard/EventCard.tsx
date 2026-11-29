@@ -17,14 +17,23 @@ export function EventCard({ event }: { event: EventCardData }) {
     <ClickableTile className={styles.eventCard} href={`/events/${event.id}`}>
       <div className={styles.eventArt}>
         <Tag className={styles.eventDate} size="sm" type="high-contrast">
-          {Number.isNaN(date.getTime()) ? "Hamarosan" : date.toLocaleDateString("hu-HU", { month: "short", day: "numeric", year: "numeric" })}
+          {Number.isNaN(date.getTime())
+            ? "Hamarosan"
+            : date.toLocaleDateString("hu-HU", { month: "short", day: "numeric", year: "numeric" })}
         </Tag>
       </div>
       <div className={styles.eventCardBody}>
         <h3>{event.title}</h3>
-        <div className={styles.eventMeta}><Location size={16} />{event.location}</div>
+        <div className={styles.eventMeta}>
+          <Location size={16} />
+          {event.location}
+        </div>
         <div className={styles.cardFoot}>
-          <span className={styles.price}>{firstPrice === undefined ? "Jegyek hamarosan" : `Jegyek ${Number(firstPrice).toLocaleString("hu-HU")} Ft-tól`}</span>
+          <span className={styles.price}>
+            {firstPrice === undefined
+              ? "Jegyek hamarosan"
+              : `Jegyek ${Number(firstPrice).toLocaleString("hu-HU")} Ft-tól`}
+          </span>
           <ArrowRight size={16} />
         </div>
       </div>

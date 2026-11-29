@@ -18,13 +18,19 @@ export async function GET(request: Request) {
     );
     return apiResponse(
       request,
-      hal({ applications: result.rows }, {
-        self: { href: "/api/v1/performers/me/applications" },
-        collection: { href: "/api/v1/events" },
-      }),
+      hal(
+        { applications: result.rows },
+        {
+          self: { href: "/api/v1/performers/me/applications" },
+          collection: { href: "/api/v1/events" },
+        },
+      ),
       200,
       "postgres",
-      { "Content-Type": "application/hal+json; charset=utf-8", "Cache-Control": "private, no-store" },
+      {
+        "Content-Type": "application/hal+json; charset=utf-8",
+        "Cache-Control": "private, no-store",
+      },
     );
   } catch (error) {
     return apiProblem(request, error);

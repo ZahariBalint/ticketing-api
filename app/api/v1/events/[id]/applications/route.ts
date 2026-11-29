@@ -11,23 +11,30 @@ const applicationSchema = z.object({
   stageName: z.string().trim().min(2).max(100),
   genre: z.string().trim().min(2).max(50),
   requestedFee: z.number().finite().min(0),
-  technicalRider: z.object({
-    soundSystem: z.string().max(500).optional(),
-    lighting: z.string().max(500).optional(),
-    stageDimensions: z.string().max(500).optional(),
-    specialRequests: z.string().max(2000).optional(),
-  }).default({}),
+  technicalRider: z
+    .object({
+      soundSystem: z.string().max(500).optional(),
+      lighting: z.string().max(500).optional(),
+      stageDimensions: z.string().max(500).optional(),
+      specialRequests: z.string().max(2000).optional(),
+    })
+    .default({}),
 });
 
 export async function POST(request: Request, context: RouteContext) {
   try {
     const user = await requireRole(request, ["ROLE_PERFORMER"]);
     const { id } = await context.params;
-    if (!/^\d+$/.test(id)) throw new ApiError(400, "Invalid event ID", "The event ID must be numeric.");
+    if (!/^\d+$/.test(id))
+      throw new ApiError(400, "Invalid event ID", "The event ID must be numeric.");
     const parsed = applicationSchema.safeParse(await parseJson(request));
-    if (!parsed.success) throw new ApiError(422, "Validation failed", "The application details are invalid.", { errors: parsed.error.flatten().fieldErrors });
+    if (!parsed.success)
+      throw new ApiError(422, "Validation failed", "The application details are invalid.", {
+        errors: parsed.error.flatten().fieldErrors,
+      });
     const event = await query("SELECT id FROM events WHERE id = $1 AND status = 'PUBLISHED'", [id]);
-    if (!event.rowCount) throw new ApiError(404, "Event not found", "No open event exists with this ID.");
+    if (!event.rowCount)
+      throw new ApiError(404, "Event not found", "No open event exists with this ID.");
 
     const result = await query(
       `INSERT INTO event_applications (event_id, performer_id, stage_name, genre, requested_fee, status)
@@ -74,11 +81,17 @@ export async function POST(request: Request, context: RouteContext) {
       },
       201,
       "postgres+mongo",
-      { Location: "/api/v1/performers/me/applications", "Content-Type": "application/hal+json; charset=utf-8" },
+      {
+        Location: "/api/v1/performers/me/applications",
+        "Content-Type": "application/hal+json; charset=utf-8",
+      },
     );
   } catch (error) {
     if (typeof error === "object" && error !== null && "code" in error && error.code === "23505") {
-      return apiProblem(request, new ApiError(409, "Application already exists", "You have already applied to this event."));
+      return apiProblem(
+        request,
+        new ApiError(409, "Application already exists", "You have already applied to this event."),
+      );
     }
     return apiProblem(request, error);
   }

@@ -46,7 +46,10 @@ export async function verifyApiToken(token: string): Promise<AuthenticatedUser> 
   }
 }
 
-export async function getRequestUser(request: Request, allowSession = false): Promise<AuthenticatedUser> {
+export async function getRequestUser(
+  request: Request,
+  allowSession = false,
+): Promise<AuthenticatedUser> {
   const authorization = request.headers.get("authorization");
   if (authorization) {
     const match = authorization.match(/^Bearer\s+(.+)$/i);
@@ -94,10 +97,9 @@ export async function verifyCredentials(email: string, password: string) {
     auth_secret: string | null;
     full_name: string;
     role: UserRole;
-  }>(
-    "SELECT id, user_email, auth_secret, full_name, role FROM users WHERE user_email = $1",
-    [email.toLowerCase()],
-  );
+  }>("SELECT id, user_email, auth_secret, full_name, role FROM users WHERE user_email = $1", [
+    email.toLowerCase(),
+  ]);
   const user = result.rows[0];
   if (!user?.auth_secret || !(await bcrypt.compare(password, user.auth_secret))) return null;
   return {
@@ -138,4 +140,3 @@ export async function getSessionUser() {
   if (!session?.user?.id || !session.user.role || !isUserRole(session.user.role)) return null;
   return session.user;
 }
-

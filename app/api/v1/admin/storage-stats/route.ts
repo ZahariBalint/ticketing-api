@@ -8,15 +8,20 @@ export async function GET(request: Request) {
   try {
     await requireRole(request, ["ROLE_ADMIN"]);
     const [postgres, mongo, redis] = await Promise.all([
-      getPool().query("SELECT current_database() AS database, (SELECT count(*) FROM users) AS users, (SELECT count(*) FROM events) AS events, (SELECT count(*) FROM reservations) AS reservations"),
+      getPool().query(
+        "SELECT current_database() AS database, (SELECT count(*) FROM users) AS users, (SELECT count(*) FROM events) AS events, (SELECT count(*) FROM reservations) AS reservations",
+      ),
       getMongoDb(),
       getRedis().info("stats"),
     ]);
     const info = Object.fromEntries(
-      redis.split("\r\n").filter((line) => line && !line.startsWith("#")).map((line) => {
-        const [key, value] = line.split(":");
-        return [key, value] as const;
-      }),
+      redis
+        .split("\r\n")
+        .filter((line) => line && !line.startsWith("#"))
+        .map((line) => {
+          const [key, value] = line.split(":");
+          return [key, value] as const;
+        }),
     );
     const [eventDetails, reviews] = await Promise.all([
       mongo.collection("event_details").countDocuments(),

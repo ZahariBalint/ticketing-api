@@ -40,9 +40,18 @@ function applyHeaders(
   csp?: string,
 ) {
   if (request.nextUrl.pathname.startsWith("/api/")) {
-    response.headers.set("Access-Control-Allow-Methods", "GET, HEAD, POST, PUT, PATCH, DELETE, OPTIONS");
-    response.headers.set("Access-Control-Allow-Headers", "Authorization, Content-Type, If-None-Match");
-    response.headers.set("Access-Control-Expose-Headers", "ETag, Location, X-Data-Source, X-Response-Time-Ms");
+    response.headers.set(
+      "Access-Control-Allow-Methods",
+      "GET, HEAD, POST, PUT, PATCH, DELETE, OPTIONS",
+    );
+    response.headers.set(
+      "Access-Control-Allow-Headers",
+      "Authorization, Content-Type, If-None-Match",
+    );
+    response.headers.set(
+      "Access-Control-Expose-Headers",
+      "ETag, Location, X-Data-Source, X-Response-Time-Ms",
+    );
     response.headers.set("Access-Control-Max-Age", "600");
     if (origin && isAllowedOrigin) {
       response.headers.set("Access-Control-Allow-Origin", origin);
@@ -52,7 +61,10 @@ function applyHeaders(
   response.headers.set("X-Content-Type-Options", "nosniff");
   response.headers.set("Referrer-Policy", "strict-origin-when-cross-origin");
   response.headers.set("X-Frame-Options", "DENY");
-  response.headers.set("Content-Security-Policy", csp || "default-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'");
+  response.headers.set(
+    "Content-Security-Policy",
+    csp || "default-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'",
+  );
 }
 
 export const config = {

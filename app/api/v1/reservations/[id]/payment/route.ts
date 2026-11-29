@@ -12,18 +12,26 @@ type RouteContext = { params: Promise<{ id: string }> };
 export async function POST(request: Request, context: RouteContext) {
   try {
     const user = await getRequestUser(request);
-    if (user.role !== "ROLE_USER") throw new ApiError(403, "Forbidden", "Only customers can pay for reservations.");
+    if (user.role !== "ROLE_USER")
+      throw new ApiError(403, "Forbidden", "Only customers can pay for reservations.");
     const { id } = await context.params;
-    if (!/^\d+$/.test(id)) throw new ApiError(400, "Invalid reservation ID", "The reservation ID must be numeric.");
-    const parsed = z.object({ paymentMethod: z.enum(["DEMO_CARD", "DEMO_WALLET"]).default("DEMO_CARD") }).safeParse(await parseJson(request));
-    if (!parsed.success) throw new ApiError(422, "Validation failed", "Select DEMO_CARD or DEMO_WALLET.", { errors: parsed.error.flatten().fieldErrors });
+    if (!/^\d+$/.test(id))
+      throw new ApiError(400, "Invalid reservation ID", "The reservation ID must be numeric.");
+    const parsed = z
+      .object({ paymentMethod: z.enum(["DEMO_CARD", "DEMO_WALLET"]).default("DEMO_CARD") })
+      .safeParse(await parseJson(request));
+    if (!parsed.success)
+      throw new ApiError(422, "Validation failed", "Select DEMO_CARD or DEMO_WALLET.", {
+        errors: parsed.error.flatten().fieldErrors,
+      });
 
     const outcome = await transaction(async (client) => {
       const reference = await client.query(
-        "SELECT ticket_type_id AS \"ticketTypeId\" FROM reservations WHERE id = $1",
+        'SELECT ticket_type_id AS "ticketTypeId" FROM reservations WHERE id = $1',
         [id],
       );
-      if (!reference.rowCount) throw new ApiError(404, "Reservation not found", "No reservation exists with this ID.");
+      if (!reference.rowCount)
+        throw new ApiError(404, "Reservation not found", "No reservation exists with this ID.");
       await acquireTicketLock(client, reference.rows[0].ticketTypeId);
       const found = await client.query(
         `SELECT id, user_id AS "userId", ticket_type_id AS "ticketTypeId", quantity,
@@ -36,7 +44,8 @@ export async function POST(request: Request, context: RouteContext) {
         throw new ApiError(404, "Reservation not found", "No reservation exists with this ID.");
       }
       const reservation = found.rows[0];
-      if (reservation.status !== "PENDING") throw new ApiError(409, "Payment unavailable", "Only pending reservations can be paid.");
+      if (reservation.status !== "PENDING")
+        throw new ApiError(409, "Payment unavailable", "Only pending reservations can be paid.");
       if (new Date(reservation.expiresAt) <= new Date()) {
         await client.query("UPDATE reservations SET status = 'EXPIRED' WHERE id = $1", [id]);
         const stock = await client.query(
@@ -60,8 +69,15 @@ export async function POST(request: Request, context: RouteContext) {
 
     const redis = getRedis();
     if (outcome.expired) {
-      await redis.set(`ticket:count:${outcome.reservation.ticketTypeId}`, String(outcome.availableQuantity));
-      throw new ApiError(410, "Reservation expired", "The 10-minute reservation window has expired.");
+      await redis.set(
+        `ticket:count:${outcome.reservation.ticketTypeId}`,
+        String(outcome.availableQuantity),
+      );
+      throw new ApiError(
+        410,
+        "Reservation expired",
+        "The 10-minute reservation window has expired.",
+      );
     }
     const lockKey = `lock:reservation:${user.id}:${outcome.reservation.ticketTypeId}`;
     await redis.eval(

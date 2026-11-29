@@ -35,6 +35,9 @@ export async function transaction<T>(work: (client: PoolClient) => Promise<T>): 
   }
 }
 
-export async function acquireTicketLock(client: PoolClient, ticketTypeId: string | number): Promise<void> {
+export async function acquireTicketLock(
+  client: PoolClient,
+  ticketTypeId: string | number,
+): Promise<void> {
   await client.query("SELECT pg_advisory_xact_lock($1::bigint)", [ticketTypeId]);
 }

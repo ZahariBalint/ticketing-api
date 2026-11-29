@@ -51,8 +51,13 @@ export function ReservationDetail({ id }: { id: string }) {
 
   useEffect(() => {
     let active = true;
-    load().catch((reason: unknown) => { if (active) setError(reason instanceof Error ? reason.message : "A foglalás nem tölthető be."); });
-    return () => { active = false; };
+    load().catch((reason: unknown) => {
+      if (active)
+        setError(reason instanceof Error ? reason.message : "A foglalás nem tölthető be.");
+    });
+    return () => {
+      active = false;
+    };
   }, [load]);
 
   async function pay() {
@@ -72,7 +77,9 @@ export function ReservationDetail({ id }: { id: string }) {
       try {
         await load();
       } catch (refreshError) {
-        setError(`${reason instanceof Error ? reason.message : "A fizetés nem sikerült."} A foglalás állapotát sem sikerült frissíteni: ${refreshError instanceof Error ? refreshError.message : "ismeretlen hiba"}`);
+        setError(
+          `${reason instanceof Error ? reason.message : "A fizetés nem sikerült."} A foglalás állapotát sem sikerült frissíteni: ${refreshError instanceof Error ? refreshError.message : "ismeretlen hiba"}`,
+        );
       }
     } finally {
       setBusy(false);
@@ -93,33 +100,91 @@ export function ReservationDetail({ id }: { id: string }) {
     }
   }
 
-  if (error && !reservation) return <div className="shell page"><ApiNotification kind="error" title="A foglalás nem érhető el" message={error} /></div>;
-  if (!reservation) return <div className="shell page loading"><InlineLoading description="Foglalás betöltése" status="active" /></div>;
+  if (error && !reservation)
+    return (
+      <div className="shell page">
+        <ApiNotification kind="error" title="A foglalás nem érhető el" message={error} />
+      </div>
+    );
+  if (!reservation)
+    return (
+      <div className="shell page loading">
+        <InlineLoading description="Foglalás betöltése" status="active" />
+      </div>
+    );
 
   return (
     <div className="shell page">
       <div className={styles.pageTitle}>
         <span className={styles.eyebrow}>Foglalás #{reservation.id}</span>
         <h1>{reservation.status === "CONFIRMED" ? "Ott találkozunk." : "A helyed félretettük."}</h1>
-        <p>{reservation.eventTitle} · {reservation.ticketName}</p>
+        <p>
+          {reservation.eventTitle} · {reservation.ticketName}
+        </p>
       </div>
       <div className={styles.detailLayout}>
         <section className={styles.panel}>
-          <div className={styles.reservationLine}><span className={styles.muted}>Állapot</span><StatusTag status={reservation.status} /></div>
-          <div className={styles.reservationLine}><span className={styles.muted}>Jegy</span><strong>{reservation.ticketName} · {reservation.quantity} db</strong></div>
-          <div className={styles.reservationLine}><span className={styles.muted}>Fizetendő</span><strong>{Number(reservation.totalPrice).toLocaleString("hu-HU")} Ft</strong></div>
-          {reservation.status === "PENDING" && <div className={styles.reservationLine}><span className={styles.muted}>Lejárat</span><ReservationTimer seconds={reservation.secondsRemaining} /></div>}
-          <div className={styles.inlineActions} style={{ marginTop: 22 }}>
-            {reservation.status === "PENDING" && <>
-              <Button onClick={pay} disabled={busy || !reservation.secondsRemaining}>{busy ? "Folyamatban…" : "Fizetés · demó"}</Button>
-              <Button kind="danger" onClick={cancel} disabled={busy}>Foglalás lemondása</Button>
-            </>}
-            {reservation.status === "CONFIRMED" && <Button onClick={downloadTicket}>E-jegy letöltése ↓</Button>}
-            <Button as={Link} href={`/events/${reservation.eventId}`} kind="tertiary">Esemény megtekintése</Button>
+          <div className={styles.reservationLine}>
+            <span className={styles.muted}>Állapot</span>
+            <StatusTag status={reservation.status} />
           </div>
-          {message && <InlineNotification className={styles.message} kind="success" lowContrast hideCloseButton title="Fizetés sikeres" subtitle={message} />}
-          {error && <InlineNotification className={styles.message} kind="error" lowContrast hideCloseButton title="A művelet nem sikerült" subtitle={error} />}
-          <p className={styles.notice}>A demó fizetés tesztelési célú, valódi pénzmozgás nem történik.</p>
+          <div className={styles.reservationLine}>
+            <span className={styles.muted}>Jegy</span>
+            <strong>
+              {reservation.ticketName} · {reservation.quantity} db
+            </strong>
+          </div>
+          <div className={styles.reservationLine}>
+            <span className={styles.muted}>Fizetendő</span>
+            <strong>{Number(reservation.totalPrice).toLocaleString("hu-HU")} Ft</strong>
+          </div>
+          {reservation.status === "PENDING" && (
+            <div className={styles.reservationLine}>
+              <span className={styles.muted}>Lejárat</span>
+              <ReservationTimer seconds={reservation.secondsRemaining} />
+            </div>
+          )}
+          <div className={styles.inlineActions} style={{ marginTop: 22 }}>
+            {reservation.status === "PENDING" && (
+              <>
+                <Button onClick={pay} disabled={busy || !reservation.secondsRemaining}>
+                  {busy ? "Folyamatban…" : "Fizetés · demó"}
+                </Button>
+                <Button kind="danger" onClick={cancel} disabled={busy}>
+                  Foglalás lemondása
+                </Button>
+              </>
+            )}
+            {reservation.status === "CONFIRMED" && (
+              <Button onClick={downloadTicket}>E-jegy letöltése ↓</Button>
+            )}
+            <Button as={Link} href={`/events/${reservation.eventId}`} kind="tertiary">
+              Esemény megtekintése
+            </Button>
+          </div>
+          {message && (
+            <InlineNotification
+              className={styles.message}
+              kind="success"
+              lowContrast
+              hideCloseButton
+              title="Fizetés sikeres"
+              subtitle={message}
+            />
+          )}
+          {error && (
+            <InlineNotification
+              className={styles.message}
+              kind="error"
+              lowContrast
+              hideCloseButton
+              title="A művelet nem sikerült"
+              subtitle={error}
+            />
+          )}
+          <p className={styles.notice}>
+            A demó fizetés tesztelési célú, valódi pénzmozgás nem történik.
+          </p>
         </section>
       </div>
     </div>

@@ -24,26 +24,76 @@ export function AdminStats() {
       .then(async (response) => {
         if (!response.ok) throw new Error(await responseError(response));
         const body = await response.json();
-        if (active) { setStats(body); setRaw(body); }
+        if (active) {
+          setStats(body);
+          setRaw(body);
+        }
       })
-      .catch((reason: unknown) => { if (active) setError(reason instanceof Error ? reason.message : "A statisztikák nem tölthetők be."); });
-    return () => { active = false; };
+      .catch((reason: unknown) => {
+        if (active)
+          setError(reason instanceof Error ? reason.message : "A statisztikák nem tölthetők be.");
+      });
+    return () => {
+      active = false;
+    };
   }, [request]);
 
-  if (error) return <ApiNotification kind="error" title="Nem sikerült betölteni a statisztikákat" message={error} />;
-  if (!stats) return <div className={styles.loading}><InlineLoading description="Tárolási adatok betöltése" status="active" /></div>;
+  if (error)
+    return (
+      <ApiNotification
+        kind="error"
+        title="Nem sikerült betölteni a statisztikákat"
+        message={error}
+      />
+    );
+  if (!stats)
+    return (
+      <div className={styles.loading}>
+        <InlineLoading description="Tárolási adatok betöltése" status="active" />
+      </div>
+    );
   const redisTotal = stats.redis.keyspaceHits + stats.redis.keyspaceMisses;
-  const hitRatio = redisTotal ? `${((stats.redis.keyspaceHits / redisTotal) * 100).toFixed(1)}%` : "—";
+  const hitRatio = redisTotal
+    ? `${((stats.redis.keyspaceHits / redisTotal) * 100).toFixed(1)}%`
+    : "—";
   return (
     <>
       <div className={styles.statGrid}>
-        <div className={styles.statCard}><span>PostgreSQL · események</span><strong>{Number(stats.postgres.events).toLocaleString("hu-HU")}</strong><small className={styles.muted}>DB: {stats.postgres.database}</small></div>
-        <div className={styles.statCard}><span>Felhasználók / foglalások</span><strong>{Number(stats.postgres.users).toLocaleString("hu-HU")} / {Number(stats.postgres.reservations).toLocaleString("hu-HU")}</strong><small className={styles.muted}>PostgreSQL</small></div>
-        <div className={styles.statCard}><span>Redis cache hit-ratio</span><strong>{hitRatio}</strong><small className={styles.muted}>{stats.redis.totalCommandsProcessed.toLocaleString("hu-HU")} parancs</small></div>
-        <div className={styles.statCard}><span>MongoDB · eseményrészletek</span><strong>{stats.mongodb.eventDetails}</strong><small className={styles.muted}>Technikai riderek</small></div>
-        <div className={styles.statCard}><span>MongoDB · értékelések</span><strong>{stats.mongodb.reviews}</strong><small className={styles.muted}>Vásárlói visszajelzések</small></div>
+        <div className={styles.statCard}>
+          <span>PostgreSQL · események</span>
+          <strong>{Number(stats.postgres.events).toLocaleString("hu-HU")}</strong>
+          <small className={styles.muted}>DB: {stats.postgres.database}</small>
+        </div>
+        <div className={styles.statCard}>
+          <span>Felhasználók / foglalások</span>
+          <strong>
+            {Number(stats.postgres.users).toLocaleString("hu-HU")} /{" "}
+            {Number(stats.postgres.reservations).toLocaleString("hu-HU")}
+          </strong>
+          <small className={styles.muted}>PostgreSQL</small>
+        </div>
+        <div className={styles.statCard}>
+          <span>Redis cache hit-ratio</span>
+          <strong>{hitRatio}</strong>
+          <small className={styles.muted}>
+            {stats.redis.totalCommandsProcessed.toLocaleString("hu-HU")} parancs
+          </small>
+        </div>
+        <div className={styles.statCard}>
+          <span>MongoDB · eseményrészletek</span>
+          <strong>{stats.mongodb.eventDetails}</strong>
+          <small className={styles.muted}>Technikai riderek</small>
+        </div>
+        <div className={styles.statCard}>
+          <span>MongoDB · értékelések</span>
+          <strong>{stats.mongodb.reviews}</strong>
+          <small className={styles.muted}>Vásárlói visszajelzések</small>
+        </div>
       </div>
-      <div style={{ marginTop: 18 }} className={styles.panel}><h2>Tárolási válasz</h2><pre className={styles.jsonView}>{JSON.stringify(raw, null, 2)}</pre></div>
+      <div style={{ marginTop: 18 }} className={styles.panel}>
+        <h2>Tárolási válasz</h2>
+        <pre className={styles.jsonView}>{JSON.stringify(raw, null, 2)}</pre>
+      </div>
     </>
   );
 }

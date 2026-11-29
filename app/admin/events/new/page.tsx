@@ -8,7 +8,11 @@ export default async function NewEventPage() {
   if (session.user.role !== "ROLE_ADMIN") redirect("/");
   return (
     <div className="shell page">
-      <div className="page-title"><span className="eyebrow">Admin · események</span><h1>Új esemény létrehozása</h1><p>Add meg az esemény részleteit és a létrehozandó jegytípust.</p></div>
+      <div className="page-title">
+        <span className="eyebrow">Admin · események</span>
+        <h1>Új esemény létrehozása</h1>
+        <p>Add meg az esemény részleteit és a létrehozandó jegytípust.</p>
+      </div>
       <NewEventForm />
     </div>
   );

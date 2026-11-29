@@ -13,10 +13,11 @@ async function findReservation(request: Request, id: string) {
   const user = await getRequestUser(request);
   return transaction(async (client) => {
     const reference = await client.query(
-      "SELECT ticket_type_id AS \"ticketTypeId\" FROM reservations WHERE id = $1",
+      'SELECT ticket_type_id AS "ticketTypeId" FROM reservations WHERE id = $1',
       [id],
     );
-    if (!reference.rowCount) throw new ApiError(404, "Reservation not found", "No reservation exists with this ID.");
+    if (!reference.rowCount)
+      throw new ApiError(404, "Reservation not found", "No reservation exists with this ID.");
     await acquireTicketLock(client, reference.rows[0].ticketTypeId);
     const result = await client.query(
       `SELECT r.id, r.user_id AS "userId", r.ticket_type_id AS "ticketTypeId",
@@ -30,7 +31,10 @@ async function findReservation(request: Request, id: string) {
        WHERE r.id = $1 FOR UPDATE`,
       [id],
     );
-    if (!result.rowCount || (Number(result.rows[0].userId) !== user.id && user.role !== "ROLE_ADMIN")) {
+    if (
+      !result.rowCount ||
+      (Number(result.rows[0].userId) !== user.id && user.role !== "ROLE_ADMIN")
+    ) {
       throw new ApiError(404, "Reservation not found", "No reservation exists with this ID.");
     }
 
@@ -59,30 +63,42 @@ async function findReservation(request: Request, id: string) {
 export async function GET(request: Request, context: RouteContext) {
   try {
     const { id } = await context.params;
-    if (!idSchema.safeParse(id).success) throw new ApiError(400, "Invalid reservation ID", "The reservation ID must be numeric.");
+    if (!idSchema.safeParse(id).success)
+      throw new ApiError(400, "Invalid reservation ID", "The reservation ID must be numeric.");
     const reservation = await findReservation(request, id);
     if (reservation.availableQuantity !== undefined) {
-      await getRedis().set(`ticket:count:${reservation.ticketTypeId}`, String(reservation.availableQuantity));
+      await getRedis().set(
+        `ticket:count:${reservation.ticketTypeId}`,
+        String(reservation.availableQuantity),
+      );
     }
-    const secondsRemaining = reservation.status === "PENDING"
-      ? Math.max(0, Math.ceil((new Date(reservation.expiresAt).getTime() - Date.now()) / 1000))
-      : 0;
+    const secondsRemaining =
+      reservation.status === "PENDING"
+        ? Math.max(0, Math.ceil((new Date(reservation.expiresAt).getTime() - Date.now()) / 1000))
+        : 0;
     return apiResponse(
       request,
       hal(
         { ...reservation, lockToken: undefined, secondsRemaining },
         {
           self: { href: `/api/v1/reservations/${id}` },
-          ...(reservation.status === "PENDING" ? {
-            payment: { href: `/api/v1/reservations/${id}/payment`, method: "POST" },
-            cancel: { href: `/api/v1/reservations/${id}`, method: "DELETE" },
-          } : {}),
-          ...(reservation.status === "CONFIRMED" ? { ticket: { href: `/api/v1/reservations/${id}/ticket` } } : {}),
+          ...(reservation.status === "PENDING"
+            ? {
+                payment: { href: `/api/v1/reservations/${id}/payment`, method: "POST" },
+                cancel: { href: `/api/v1/reservations/${id}`, method: "DELETE" },
+              }
+            : {}),
+          ...(reservation.status === "CONFIRMED"
+            ? { ticket: { href: `/api/v1/reservations/${id}/ticket` } }
+            : {}),
         },
       ),
       200,
       "postgres+redis",
-      { "Content-Type": "application/hal+json; charset=utf-8", "Cache-Control": "private, no-store" },
+      {
+        "Content-Type": "application/hal+json; charset=utf-8",
+        "Cache-Control": "private, no-store",
+      },
     );
   } catch (error) {
     return apiProblem(request, error);
@@ -92,14 +108,16 @@ export async function GET(request: Request, context: RouteContext) {
 export async function DELETE(request: Request, context: RouteContext) {
   try {
     const { id } = await context.params;
-    if (!idSchema.safeParse(id).success) throw new ApiError(400, "Invalid reservation ID", "The reservation ID must be numeric.");
+    if (!idSchema.safeParse(id).success)
+      throw new ApiError(400, "Invalid reservation ID", "The reservation ID must be numeric.");
     const user = await getRequestUser(request);
     const result = await transaction(async (client) => {
       const reference = await client.query(
-        "SELECT ticket_type_id AS \"ticketTypeId\" FROM reservations WHERE id = $1",
+        'SELECT ticket_type_id AS "ticketTypeId" FROM reservations WHERE id = $1',
         [id],
       );
-      if (!reference.rowCount) throw new ApiError(404, "Reservation not found", "No reservation exists with this ID.");
+      if (!reference.rowCount)
+        throw new ApiError(404, "Reservation not found", "No reservation exists with this ID.");
       await acquireTicketLock(client, reference.rows[0].ticketTypeId);
       const reservation = await client.query(
         `SELECT id, user_id AS "userId", ticket_type_id AS "ticketTypeId",
@@ -107,11 +125,19 @@ export async function DELETE(request: Request, context: RouteContext) {
          FROM reservations WHERE id = $1 FOR UPDATE`,
         [id],
       );
-      if (!reservation.rowCount || (Number(reservation.rows[0].userId) !== user.id && user.role !== "ROLE_ADMIN")) {
+      if (
+        !reservation.rowCount ||
+        (Number(reservation.rows[0].userId) !== user.id && user.role !== "ROLE_ADMIN")
+      ) {
         throw new ApiError(404, "Reservation not found", "No reservation exists with this ID.");
       }
       const current = reservation.rows[0];
-      if (current.status !== "PENDING") throw new ApiError(409, "Reservation cannot be cancelled", "Only pending reservations can be cancelled.");
+      if (current.status !== "PENDING")
+        throw new ApiError(
+          409,
+          "Reservation cannot be cancelled",
+          "Only pending reservations can be cancelled.",
+        );
       const cancelled = await client.query(
         "UPDATE reservations SET status = 'CANCELLED' WHERE id = $1 RETURNING id, ticket_type_id AS \"ticketTypeId\"",
         [id],
@@ -121,9 +147,16 @@ export async function DELETE(request: Request, context: RouteContext) {
          WHERE id = $1 RETURNING available_quantity`,
         [current.ticketTypeId, current.quantity],
       );
-      return { reservation: current, availableQuantity: stock.rows[0].available_quantity, cancelled: cancelled.rows[0] };
+      return {
+        reservation: current,
+        availableQuantity: stock.rows[0].available_quantity,
+        cancelled: cancelled.rows[0],
+      };
     });
-    await getRedis().set(`ticket:count:${result.reservation.ticketTypeId}`, String(result.availableQuantity));
+    await getRedis().set(
+      `ticket:count:${result.reservation.ticketTypeId}`,
+      String(result.availableQuantity),
+    );
     const redis = getRedis();
     const lockKey = `lock:reservation:${result.reservation.userId}:${result.reservation.ticketTypeId}`;
     await redis.eval(
@@ -132,9 +165,15 @@ export async function DELETE(request: Request, context: RouteContext) {
       lockKey,
       result.reservation.lockToken,
     );
-    return apiResponse(request, hal({ id, status: "CANCELLED" }, { self: { href: `/api/v1/reservations/${id}` } }), 200, "postgres+redis", {
-      "Content-Type": "application/hal+json; charset=utf-8",
-    });
+    return apiResponse(
+      request,
+      hal({ id, status: "CANCELLED" }, { self: { href: `/api/v1/reservations/${id}` } }),
+      200,
+      "postgres+redis",
+      {
+        "Content-Type": "application/hal+json; charset=utf-8",
+      },
+    );
   } catch (error) {
     return apiProblem(request, error);
   }

@@ -19,9 +19,20 @@ export function apiResponse(
 
 export function apiProblem(request: Request, error: unknown): Response {
   if (error instanceof ApiError) {
-    const response = problem(error.status, error.title, error.message, new URL(request.url).pathname, error.extensions);
+    const response = problem(
+      error.status,
+      error.title,
+      error.message,
+      new URL(request.url).pathname,
+      error.extensions,
+    );
     response.headers.set("X-Data-Source", "none");
-    response.headers.set("X-Response-Time-Ms", String(Math.max(0, Date.now() - Number(request.headers.get("x-request-start") || Date.now()))));
+    response.headers.set(
+      "X-Response-Time-Ms",
+      String(
+        Math.max(0, Date.now() - Number(request.headers.get("x-request-start") || Date.now())),
+      ),
+    );
     return response;
   }
 
@@ -33,7 +44,10 @@ export function apiProblem(request: Request, error: unknown): Response {
     new URL(request.url).pathname,
   );
   response.headers.set("X-Data-Source", "none");
-  response.headers.set("X-Response-Time-Ms", String(Math.max(0, Date.now() - Number(request.headers.get("x-request-start") || Date.now()))));
+  response.headers.set(
+    "X-Response-Time-Ms",
+    String(Math.max(0, Date.now() - Number(request.headers.get("x-request-start") || Date.now()))),
+  );
   return response;
 }
 
@@ -65,9 +79,14 @@ export function etagResponse(
     "Cache-Control": cacheControl,
     "Content-Type": "application/hal+json; charset=utf-8",
     "X-Data-Source": source,
-    "X-Response-Time-Ms": String(Math.max(0, Date.now() - Number(request.headers.get("x-request-start") || Date.now()))),
+    "X-Response-Time-Ms": String(
+      Math.max(0, Date.now() - Number(request.headers.get("x-request-start") || Date.now())),
+    ),
   });
-  const validators = request.headers.get("if-none-match")?.split(/\s*,\s*/).map((value) => value.replace(/^W\//, ""));
+  const validators = request.headers
+    .get("if-none-match")
+    ?.split(/\s*,\s*/)
+    .map((value) => value.replace(/^W\//, ""));
   if (validators?.includes("*") || validators?.includes(etag)) {
     return new Response(null, { status: 304, headers });
   }
