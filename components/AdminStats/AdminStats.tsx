@@ -1,9 +1,10 @@
 "use client";
+import "./AdminStats.module.scss";
 
 import { useEffect, useState } from "react";
 import { responseError, useApi } from "@/app/providers";
 import { InlineLoading } from "@carbon/react";
-import { ApiNotification } from "@/components/ApiNotification";
+import { ApiNotification } from "@/components/ApiNotification/ApiNotification";
 
 interface Stats {
   postgres: { database: string; users: string; events: string; reservations: string };

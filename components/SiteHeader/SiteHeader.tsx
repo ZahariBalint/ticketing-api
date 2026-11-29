@@ -1,5 +1,5 @@
 "use client";
-
+import "./SiteHeader.module.scss";
 import Link from "next/link";
 import { signOut, useSession } from "next-auth/react";
 import { ArrowRight, Logout } from "@carbon/icons-react";

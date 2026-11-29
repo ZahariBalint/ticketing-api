@@ -1,5 +1,6 @@
 import { ArrowRight, Location } from "@carbon/icons-react";
 import { ClickableTile, Tag } from "@carbon/react";
+import "./EventCard.module.scss";
 
 export interface EventCardData {
   id: number | string;

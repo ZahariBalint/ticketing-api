@@ -1,4 +1,5 @@
 import { InlineNotification } from "@carbon/react";
+import "./ApiNotification.module.scss";
 
 export function ApiNotification({
   kind,

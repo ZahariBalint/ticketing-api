@@ -1,6 +1,6 @@
 import { auth } from "@/auth";
 import { redirect } from "next/navigation";
-import { NewEventForm } from "@/components/NewEventForm";
+import { NewEventForm } from "@/components/NewEventForm/NewEventForm";
 
 export default async function NewEventPage() {
   const session = await auth();

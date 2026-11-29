@@ -1,0 +1,21 @@
+.event-card {
+  display: block;
+  overflow: hidden;
+  padding: 0;
+  background: var(--cds-layer, #fff);
+  transition: box-shadow .18s ease, transform .18s ease;
+}
+
+.event-art {
+  position: relative;
+  display: flex;
+  min-height: 155px;
+  align-items: end;
+  overflow: hidden;
+  padding: 16px;
+  background: linear-gradient(128deg, #393939 5%, #0f62fe 100%);
+}
+
+.event-card-body {
+  padding: 18px;
+}

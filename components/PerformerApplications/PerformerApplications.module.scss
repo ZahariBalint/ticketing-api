@@ -1,0 +1,8 @@
+.application-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+  padding: 15px 0;
+  border-top: 1px solid var(--cds-border-subtle-01, #e0e0e0);
+}

@@ -1,5 +1,5 @@
 "use client";
-
+import "./CarbonLinkButton.module.scss";
 import Link from "next/link";
 import { Button, type ButtonKind } from "@carbon/react";
 import type { ReactNode } from "react";

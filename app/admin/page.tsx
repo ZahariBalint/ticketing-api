@@ -1,7 +1,7 @@
 import { auth } from "@/auth";
 import { redirect } from "next/navigation";
-import { AdminStats } from "@/components/AdminStats";
-import { CarbonLinkButton } from "@/components/CarbonLinkButton";
+import { AdminStats } from "@/components/AdminStats/AdminStats";
+import { CarbonLinkButton } from "@/components/CarbonLinkButton/CarbonLinkButton";
 
 export default async function AdminPage() {
   const session = await auth();

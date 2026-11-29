@@ -1,5 +1,5 @@
 "use client";
-
+import "./NewEventForm.module.scss";
 import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { responseError, useApi } from "@/app/providers";

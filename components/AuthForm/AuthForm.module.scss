@@ -1,0 +1,22 @@
+.auth-wrap {
+  display: grid;
+  min-height: calc(100vh - 135px);
+  place-items: center;
+  padding: 48px 20px 72px;
+}
+
+.auth-card {
+  width: min(460px, 100%);
+  padding: 32px;
+  background: var(--cds-layer, #fff);
+  box-shadow: 0 2px 12px rgba(0, 0, 0, .1);
+}
+
+.divider {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 19px 0;
+  color: var(--cds-text-secondary, #525252);
+  font-size: 12px;
+}

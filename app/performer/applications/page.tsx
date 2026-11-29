@@ -1,6 +1,6 @@
 import { auth } from "@/auth";
 import { redirect } from "next/navigation";
-import { PerformerApplications } from "@/components/PerformerApplications";
+import { PerformerApplications } from "@/components/PerformerApplications/PerformerApplications";
 
 export default async function PerformerApplicationsPage() {
   const session = await auth();

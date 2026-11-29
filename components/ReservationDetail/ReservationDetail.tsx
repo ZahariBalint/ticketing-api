@@ -1,12 +1,12 @@
 "use client";
-
+import "./ReservationDetail.module.scss";
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { useApi, responseError } from "@/app/providers";
-import { ReservationTimer } from "@/components/ReservationTimer";
+import { ReservationTimer } from "@/components/ReservationTimer/ReservationTimer";
 import { Button, InlineNotification, InlineLoading } from "@carbon/react";
-import { ApiNotification } from "@/components/ApiNotification";
-import { StatusTag } from "@/components/StatusTag";
+import { ApiNotification } from "@/components/ApiNotification/ApiNotification";
+import { StatusTag } from "@/components/StatusTag/StatusTag";
 
 interface Reservation {
   id: number;

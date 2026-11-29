@@ -1,5 +1,5 @@
 "use client";
-
+import "./ReservationTimer.module.scss";
 import { useEffect, useState } from "react";
 
 export function ReservationTimer({ seconds }: { seconds: number }) {

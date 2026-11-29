@@ -1,10 +1,10 @@
 "use client";
-
+import "./EventList.module.scss";
 import { useEffect, useState } from "react";
-import { EventCard, type EventCardData } from "@/components/EventCard";
+import { EventCard, type EventCardData } from "@/components/EventCard/EventCard";
 import { responseError, useApi } from "@/app/providers";
 import { InlineLoading } from "@carbon/react";
-import { ApiNotification } from "@/components/ApiNotification";
+import { ApiNotification } from "@/components/ApiNotification/ApiNotification";
 
 export function EventList() {
   const { request } = useApi();

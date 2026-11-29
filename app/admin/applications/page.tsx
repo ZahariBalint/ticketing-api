@@ -1,6 +1,6 @@
 import { auth } from "@/auth";
 import { redirect } from "next/navigation";
-import { AdminApplicationReview } from "@/components/AdminApplicationReview";
+import { AdminApplicationReview } from "@/components/AdminApplicationReview/AdminApplicationReview";
 
 export default async function AdminApplicationsPage() {
   const session = await auth();

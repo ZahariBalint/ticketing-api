@@ -1,6 +1,6 @@
 import { auth } from "@/auth";
 import { redirect } from "next/navigation";
-import { EventList } from "@/components/EventList";
+import { EventList } from "@/components/EventList/EventList";
 import { Button } from "@carbon/react";
 
 export default async function PerformerPage() {

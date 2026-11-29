@@ -1,6 +1,6 @@
 import { Button } from "@carbon/react";
-import { EventList } from "@/components/EventList";
-import { CarbonLinkButton } from "@/components/CarbonLinkButton";
+import { EventList } from "@/components/EventList/EventList";
+import { CarbonLinkButton } from "@/components/CarbonLinkButton/CarbonLinkButton";
 
 export default function HomePage() {
   return (

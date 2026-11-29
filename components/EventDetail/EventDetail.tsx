@@ -1,13 +1,13 @@
 "use client";
-
+import "./EventDetail.module.scss";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useSession } from "next-auth/react";
 import { useApi, responseError } from "@/app/providers";
-import { HateoasInspector } from "@/components/HateoasInspector";
-import { TicketSelector } from "@/components/TicketSelector";
-import { PerformerApplyForm } from "@/components/PerformerApplyForm";
-import { ReviewsPanel } from "@/components/ReviewsPanel";
+import { HateoasInspector } from "@/components/HateoasInspector/HateoasInspector";
+import { TicketSelector } from "@/components/TicketSelector/TicketSelector";
+import { PerformerApplyForm } from "@/components/PerformerApplyForm/PerformerApplyForm";
+import { ReviewsPanel } from "@/components/ReviewsPanel/ReviewsPanel";
 import { Calendar, Location } from "@carbon/icons-react";
 import { InlineLoading, Tag } from "@carbon/react";
 

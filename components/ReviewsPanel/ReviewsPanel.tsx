@@ -1,5 +1,5 @@
 "use client";
-
+import "./ReviewsPanel.module.scss";
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { responseError, useApi } from "@/app/providers";
 import { Button, InlineNotification, Select, SelectItem, Tag, TextArea } from "@carbon/react";

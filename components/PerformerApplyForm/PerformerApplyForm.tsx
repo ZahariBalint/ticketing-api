@@ -1,5 +1,5 @@
 "use client";
-
+import "./PerformerApplyForm.module.scss";
 import { useState, type FormEvent } from "react";
 import { responseError, useApi } from "@/app/providers";
 import { Button, InlineNotification, TextArea, TextInput } from "@carbon/react";

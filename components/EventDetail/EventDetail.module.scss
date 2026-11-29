@@ -1,0 +1,10 @@
+.detail-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(280px, .75fr);
+  gap: 20px;
+}
+
+.page {
+  min-height: calc(100vh - 135px);
+  padding: 44px 0 78px;
+}

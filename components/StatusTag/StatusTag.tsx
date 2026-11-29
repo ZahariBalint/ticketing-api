@@ -1,4 +1,5 @@
 import { Tag } from "@carbon/react";
+import "./StatusTag.module.scss";
 
 const statusTypes: Record<string, "blue" | "green" | "red" | "warm-gray" | "purple"> = {
   PENDING: "warm-gray",

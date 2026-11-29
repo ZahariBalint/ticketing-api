@@ -1,5 +1,5 @@
 "use client";
-
+import "./TicketSelector.module.scss";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { responseError, useApi } from "@/app/providers";

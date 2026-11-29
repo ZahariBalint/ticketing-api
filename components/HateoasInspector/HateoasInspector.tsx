@@ -1,5 +1,5 @@
 "use client";
-
+import "./HateoasInspector.module.scss";
 import { Tag } from "@carbon/react";
 
 export function HateoasInspector({ data }: { data: unknown }) {

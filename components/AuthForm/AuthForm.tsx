@@ -1,4 +1,5 @@
 "use client";
+import "./AuthForm.module.scss";
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
