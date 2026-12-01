@@ -6,13 +6,14 @@ import { responseError, useApi } from "@/app/providers";
 import { Button, InlineNotification, Select, SelectItem, TextInput } from "@carbon/react";
 
 export function NewEventForm() {
-  const { request } = useApi();
+  const { request, ready } = useApi();
   const router = useRouter();
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (!ready) return;
     setBusy(true);
     setError("");
     const form = new FormData(event.currentTarget);
@@ -119,7 +120,7 @@ export function NewEventForm() {
           subtitle={error}
         />
       )}
-      <Button type="submit" disabled={busy}>
+      <Button type="submit" disabled={busy || !ready}>
         {busy ? "Mentés…" : "Esemény létrehozása"}
       </Button>
     </form>

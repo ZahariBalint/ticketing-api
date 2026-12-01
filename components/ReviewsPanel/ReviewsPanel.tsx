@@ -13,7 +13,7 @@ interface Review {
 }
 
 export function ReviewsPanel({ eventId, canReview }: { eventId: string; canReview: boolean }) {
-  const { request } = useApi();
+  const { request, ready } = useApi();
   const [reviews, setReviews] = useState<Review[]>([]);
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
@@ -38,6 +38,7 @@ export function ReviewsPanel({ eventId, canReview }: { eventId: string; canRevie
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (!ready) return;
     const formElement = event.currentTarget;
     setError("");
     setMessage("");
@@ -112,7 +113,9 @@ export function ReviewsPanel({ eventId, canReview }: { eventId: string; canRevie
               subtitle={message}
             />
           )}
-          <Button type="submit">Értékelés elküldése</Button>
+          <Button type="submit" disabled={!ready}>
+            Értékelés elküldése
+          </Button>
         </form>
       )}
     </section>

@@ -13,12 +13,13 @@ interface Stats {
 }
 
 export function AdminStats() {
-  const { request } = useApi();
+  const { request, ready } = useApi();
   const [stats, setStats] = useState<Stats | null>(null);
   const [error, setError] = useState("");
   const [raw, setRaw] = useState<unknown>(null);
 
   useEffect(() => {
+    if (!ready) return;
     let active = true;
     request("/api/v1/admin/storage-stats", { cache: "no-store" })
       .then(async (response) => {
@@ -36,7 +37,7 @@ export function AdminStats() {
     return () => {
       active = false;
     };
-  }, [request]);
+  }, [ready, request]);
 
   if (error)
     return (

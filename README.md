@@ -11,6 +11,9 @@ docker compose up --build
 
 Compose starts PostgreSQL, MongoDB, Redis, the reservation-expiry worker, and the Next.js app. Open [http://localhost:3000](http://localhost:3000). The API root is [http://localhost:3000/api/v1](http://localhost:3000/api/v1).
 
+Next.js 16 is configured to use Webpack for development and production builds because Turbopack currently fails to resolve Carbon's SCSS imports in this project.
+
+
 The Compose configuration uses development-only authentication secrets by default. To use your own, copy `.env.example` to `.env` and set `AUTH_SECRET` and `JWT_SECRET`; each must be at least 32 characters, and they should be different. OAuth is optional and disabled unless provider credentials are configured.
 
 ```powershell

@@ -76,7 +76,8 @@ export async function POST(request: Request) {
 
       const created = await client.query(
         `INSERT INTO reservations (user_id, ticket_type_id, quantity, total_price, status, expires_at, lock_token)
-         SELECT $1, t.id, $3, t.price * $3, 'PENDING', NOW() + INTERVAL '10 minutes', $4
+         SELECT $1, t.id, $3::integer, t.price * $3::integer,
+                'PENDING', NOW() + INTERVAL '10 minutes', $4
          FROM ticket_types t WHERE t.id = $2
          RETURNING id, ticket_type_id AS "ticketTypeId", quantity, total_price AS "totalPrice",
                    status, expires_at AS "expiresAt", created_at AS "createdAt"`,

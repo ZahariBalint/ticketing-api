@@ -20,7 +20,7 @@ interface Application {
 }
 
 export function AdminApplicationReview() {
-  const { request } = useApi();
+  const { request, ready } = useApi();
   const [applications, setApplications] = useState<Application[]>([]);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(true);
@@ -34,6 +34,7 @@ export function AdminApplicationReview() {
   }, [request]);
 
   useEffect(() => {
+    if (!ready) return;
     let active = true;
     load()
       .catch((reason: unknown) => {
@@ -46,7 +47,7 @@ export function AdminApplicationReview() {
     return () => {
       active = false;
     };
-  }, [load]);
+  }, [load, ready]);
 
   async function decide(id: number, status: "APPROVED" | "REJECTED") {
     setBusy(id);

@@ -5,13 +5,14 @@ import { responseError, useApi } from "@/app/providers";
 import { Button, InlineNotification, TextArea, TextInput } from "@carbon/react";
 
 export function PerformerApplyForm({ eventId }: { eventId: string }) {
-  const { request } = useApi();
+  const { request, ready } = useApi();
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (!ready) return;
     setBusy(true);
     setError("");
     setMessage("");
@@ -101,7 +102,7 @@ export function PerformerApplyForm({ eventId }: { eventId: string }) {
             subtitle={message}
           />
         )}
-        <Button type="submit" disabled={busy}>
+        <Button type="submit" disabled={busy || !ready}>
           {busy ? "Küldés…" : "Jelentkezés elküldése"}
         </Button>
       </form>

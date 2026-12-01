@@ -20,12 +20,13 @@ interface Application {
 }
 
 export function PerformerApplications() {
-  const { request } = useApi();
+  const { request, ready } = useApi();
   const [applications, setApplications] = useState<Application[]>([]);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
+    if (!ready) return;
     let active = true;
     request("/api/v1/performers/me/applications")
       .then(async (response) => {
@@ -43,7 +44,7 @@ export function PerformerApplications() {
     return () => {
       active = false;
     };
-  }, [request]);
+  }, [ready, request]);
 
   if (loading)
     return (

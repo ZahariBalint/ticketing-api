@@ -20,7 +20,7 @@ interface Reservation {
 }
 
 export function ReservationDetail({ id }: { id: string }) {
-  const { request } = useApi();
+  const { request, ready } = useApi();
   const [reservation, setReservation] = useState<Reservation | null>(null);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
@@ -50,6 +50,7 @@ export function ReservationDetail({ id }: { id: string }) {
   }, [id, request]);
 
   useEffect(() => {
+    if (!ready) return;
     let active = true;
     load().catch((reason: unknown) => {
       if (active)
@@ -58,7 +59,7 @@ export function ReservationDetail({ id }: { id: string }) {
     return () => {
       active = false;
     };
-  }, [load]);
+  }, [load, ready]);
 
   async function pay() {
     setBusy(true);
