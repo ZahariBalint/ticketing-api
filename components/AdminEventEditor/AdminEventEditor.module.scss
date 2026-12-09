@@ -1,0 +1,18 @@
+@use "@carbon/layout";
+
+.content {
+  display: grid;
+  gap: layout.$spacing-06;
+}
+
+.formGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: layout.$spacing-06 16px;
+}
+
+@media (max-width: 672px) {
+  .formGrid {
+    grid-template-columns: 1fr;
+  }
+}

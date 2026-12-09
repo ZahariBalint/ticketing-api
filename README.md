@@ -25,7 +25,7 @@ For local development, Compose seeds an admin account automatically:
 - Email: `admin@ticketing.local`
 - Password: `admin`
 
-Sign in at `/login`, then open `/admin/events/new` to create an event. The password is stored as a bcrypt hash in PostgreSQL. **This well-known development password must never be used in a deployed or publicly accessible environment.**
+Sign in at `/login`, then open `/admin/events/new` to create an event. The admin overview also provides an event-editing modal for changing event details and managing multiple ticket types. The password is stored as a bcrypt hash in PostgreSQL. **This well-known development password must never be used in a deployed or publicly accessible environment.**
 
 The database data is stored in Docker volumes and survives container restarts. Stop the services with `Ctrl+C` or `docker compose down`. To intentionally remove all local database data as well, run `docker compose down -v`.
 

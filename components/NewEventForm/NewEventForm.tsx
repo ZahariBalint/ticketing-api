@@ -4,12 +4,19 @@ import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { responseError, useApi } from "@/app/providers";
 import { Button, InlineNotification, Select, SelectItem, TextInput } from "@carbon/react";
+import {
+  TicketTypesEditor,
+  type TicketTypeDraft,
+} from "@/components/TicketTypesEditor/TicketTypesEditor";
 
 export function NewEventForm() {
   const { request, ready } = useApi();
   const router = useRouter();
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  const [ticketTypes, setTicketTypes] = useState<TicketTypeDraft[]>([
+    { key: "ticket-initial", name: "Belépő", price: "", totalQuantity: "" },
+  ]);
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -28,13 +35,11 @@ export function NewEventForm() {
           endTime: new Date(String(form.get("endTime"))).toISOString(),
           status: form.get("status"),
           description: form.get("description"),
-          ticketTypes: [
-            {
-              name: form.get("ticketName"),
-              price: Number(form.get("price")),
-              totalQuantity: Number(form.get("quantity")),
-            },
-          ],
+          ticketTypes: ticketTypes.map(({ name, price, totalQuantity }) => ({
+            name,
+            price: Number(price),
+            totalQuantity: Number(totalQuantity),
+          })),
         }),
       });
       if (!response.ok) throw new Error(await responseError(response));
@@ -85,32 +90,8 @@ export function NewEventForm() {
           <SelectItem value="PUBLISHED" text="Közzétéve" />
         </Select>
         <TextInput id="description" name="description" labelText="Leírás" maxLength={10000} />
-        <TextInput
-          id="ticketName"
-          name="ticketName"
-          labelText="Jegytípus neve"
-          required
-          defaultValue="Belépő"
-          maxLength={50}
-        />
-        <TextInput
-          id="price"
-          name="price"
-          labelText="Ár (Ft)"
-          type="number"
-          min="0"
-          step="100"
-          required
-        />
-        <TextInput
-          id="quantity"
-          name="quantity"
-          labelText="Jegyek száma"
-          type="number"
-          min="1"
-          required
-        />
       </div>
+      <TicketTypesEditor ticketTypes={ticketTypes} onChange={setTicketTypes} />
       {error && (
         <InlineNotification
           kind="error"

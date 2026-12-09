@@ -2,6 +2,7 @@ import { auth } from "@/auth";
 import { redirect } from "next/navigation";
 import { AdminStats } from "@/components/AdminStats/AdminStats";
 import { CarbonLinkButton } from "@/components/CarbonLinkButton/CarbonLinkButton";
+import { AdminEventEditor } from "@/components/AdminEventEditor/AdminEventEditor";
 
 export default async function AdminPage() {
   const session = await auth();
@@ -18,6 +19,7 @@ export default async function AdminPage() {
           <CarbonLinkButton href="/admin/applications" kind="tertiary">
             Jelentkezések kezelése
           </CarbonLinkButton>
+          <AdminEventEditor />
         </div>
       </div>
       <AdminStats />

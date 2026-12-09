@@ -2,7 +2,7 @@ import { Long } from "mongodb";
 import { z } from "zod";
 import { apiProblem, apiResponse, emptyResponse, etagResponse, parseJson } from "@/lib/api";
 import { getMongoDb } from "@/lib/db/mongodb";
-import { query } from "@/lib/db/postgres";
+import { acquireTicketLock, query, transaction } from "@/lib/db/postgres";
 import { getOptionalRequestUser, requireRole } from "@/lib/auth-utils";
 import { ApiError } from "@/lib/utils/rfc9457Builder";
 import { hal } from "@/lib/utils/halBuilder";
@@ -17,6 +17,18 @@ const patchSchema = z
     endTime: z.string().datetime().optional(),
     status: z.enum(["DRAFT", "PUBLISHED", "CANCELLED", "COMPLETED"]).optional(),
     description: z.string().max(10000).nullable().optional(),
+    ticketTypes: z
+      .array(
+        z.object({
+          id: z.number().int().positive().optional(),
+          name: z.string().trim().min(1).max(50),
+          price: z.number().finite().min(0),
+          totalQuantity: z.number().int().positive(),
+        }),
+      )
+      .min(1)
+      .max(20)
+      .optional(),
   })
   .strict();
 
@@ -162,8 +174,6 @@ export async function PATCH(request: Request, context: RouteContext) {
     const { id } = await context.params;
     if (!idSchema.safeParse(id).success)
       throw new ApiError(400, "Invalid event ID", "The event ID must be numeric.");
-    const existing = await findEvent(id);
-    if (!existing) throw new ApiError(404, "Event not found", "No event exists with this ID.");
     const patch = await parseJson(request);
     const parsedPatch = patchSchema.safeParse(patch);
     if (!parsedPatch.success || !Object.keys(parsedPatch.data || {}).length) {
@@ -176,22 +186,139 @@ export async function PATCH(request: Request, context: RouteContext) {
         },
       );
     }
-    const merged = { ...existing, ...parsedPatch.data };
-    const startTime = parsedPatch.data.startTime ?? existing.startTime;
-    const endTime = parsedPatch.data.endTime ?? existing.endTime;
-    if (!startTime || !endTime || new Date(String(endTime)) <= new Date(String(startTime))) {
-      throw new ApiError(
-        422,
-        "Invalid event time",
-        "The event end time must be after its start time.",
+    const updated = await transaction(async (client) => {
+      await client.query(
+        "SELECT pg_advisory_xact_lock(hashtextextended('ticketing:event-edit:' || $1::text, 0))",
+        [id],
       );
-    }
-    const updated = await query(
-      `UPDATE events SET title = $2, location = $3, start_time = $4, end_time = $5, status = $6
-       WHERE id = $1
-       RETURNING id, title, location, start_time AS "startTime", end_time AS "endTime", status`,
-      [id, merged.title, merged.location, startTime, endTime, merged.status],
-    );
+      const currentEvent = await client.query(
+        `SELECT title, location, start_time AS "startTime", end_time AS "endTime", status
+         FROM events WHERE id = $1`,
+        [id],
+      );
+      if (!currentEvent.rowCount)
+        throw new ApiError(404, "Event not found", "No event exists with this ID.");
+      const merged = { ...currentEvent.rows[0], ...parsedPatch.data };
+      const startTime = parsedPatch.data.startTime ?? currentEvent.rows[0].startTime;
+      const endTime = parsedPatch.data.endTime ?? currentEvent.rows[0].endTime;
+      if (!startTime || !endTime || new Date(String(endTime)) <= new Date(String(startTime))) {
+        throw new ApiError(
+          422,
+          "Invalid event time",
+          "The event end time must be after its start time.",
+        );
+      }
+
+      const ticketIds = await client.query(
+        "SELECT id FROM ticket_types WHERE event_id = $1 ORDER BY id",
+        [id],
+      );
+      if (parsedPatch.data.ticketTypes) {
+        for (const ticket of ticketIds.rows) {
+          await acquireTicketLock(client, ticket.id);
+        }
+      }
+
+      const currentTicketTypes = parsedPatch.data.ticketTypes
+        ? await client.query(
+            `SELECT id, name, price, total_quantity AS "totalQuantity",
+                    available_quantity AS "availableQuantity"
+             FROM ticket_types WHERE event_id = $1 ORDER BY id FOR UPDATE`,
+            [id],
+          )
+        : { rows: [] };
+
+      const updatedEvent = await client.query(
+        `UPDATE events SET title = $2, location = $3, start_time = $4, end_time = $5, status = $6
+         WHERE id = $1
+         RETURNING id, title, location, start_time AS "startTime", end_time AS "endTime", status`,
+        [id, merged.title, merged.location, startTime, endTime, merged.status],
+      );
+      if (!updatedEvent.rowCount)
+        throw new ApiError(404, "Event not found", "No event exists with this ID.");
+
+      if (parsedPatch.data.ticketTypes) {
+        const existingById = new Map(
+          currentTicketTypes.rows.map((ticket) => [String(ticket.id), ticket]),
+        );
+        const suppliedIds = new Set(
+          parsedPatch.data.ticketTypes
+            .filter((ticket) => ticket.id !== undefined)
+            .map((ticket) => String(ticket.id)),
+        );
+        if (
+          suppliedIds.size !==
+          parsedPatch.data.ticketTypes.filter((ticket) => ticket.id !== undefined).length
+        ) {
+          throw new ApiError(422, "Duplicate ticket type", "Ticket type IDs must be unique.");
+        }
+        for (const ticketId of suppliedIds) {
+          if (!existingById.has(ticketId)) {
+            throw new ApiError(
+              422,
+              "Invalid ticket type",
+              "Every existing ticket type must belong to this event.",
+            );
+          }
+        }
+
+        for (const existingTicket of currentTicketTypes.rows) {
+          if (suppliedIds.has(String(existingTicket.id))) continue;
+          const references = await client.query(
+            "SELECT EXISTS (SELECT 1 FROM reservations WHERE ticket_type_id = $1) AS referenced",
+            [existingTicket.id],
+          );
+          if (references.rows[0].referenced) {
+            throw new ApiError(
+              409,
+              "Ticket type has reservations",
+              `The "${existingTicket.name}" ticket type cannot be removed because reservations reference it.`,
+            );
+          }
+          await client.query("DELETE FROM ticket_types WHERE id = $1 AND event_id = $2", [
+            existingTicket.id,
+            id,
+          ]);
+        }
+
+        for (const ticket of parsedPatch.data.ticketTypes) {
+          if (ticket.id === undefined) {
+            await client.query(
+              `INSERT INTO ticket_types (event_id, name, price, total_quantity, available_quantity)
+               VALUES ($1, $2, $3, $4, $4)`,
+              [id, ticket.name, ticket.price, ticket.totalQuantity],
+            );
+            continue;
+          }
+          const existingTicket = existingById.get(String(ticket.id));
+          if (!existingTicket) continue;
+          const reservedQuantity =
+            Number(existingTicket.totalQuantity) - Number(existingTicket.availableQuantity);
+          if (ticket.totalQuantity < reservedQuantity) {
+            throw new ApiError(
+              409,
+              "Ticket quantity is below reserved quantity",
+              `The "${existingTicket.name}" ticket type has ${reservedQuantity} reserved or sold tickets.`,
+            );
+          }
+          await client.query(
+            `UPDATE ticket_types
+             SET name = $3, price = $4, total_quantity = $5, available_quantity = $6
+             WHERE id = $1 AND event_id = $2`,
+            [
+              ticket.id,
+              id,
+              ticket.name,
+              ticket.price,
+              ticket.totalQuantity,
+              ticket.totalQuantity - reservedQuantity,
+            ],
+          );
+        }
+      }
+
+      return updatedEvent;
+    });
     if (Object.prototype.hasOwnProperty.call(parsedPatch.data, "description")) {
       const db = await getMongoDb();
       const description = parsedPatch.data.description;
