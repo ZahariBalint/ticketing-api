@@ -32,3 +32,8 @@
 .muted {
   color: theme.get("text-secondary");
 }
+.actions {
+  display: flex;
+  align-items: center;
+  gap: layout.$spacing-03;
+}

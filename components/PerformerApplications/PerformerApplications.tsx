@@ -1,11 +1,19 @@
 "use client";
 import styles from "./PerformerApplications.module.scss";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { responseError, useApi } from "@/app/providers";
 import { InlineLoading } from "@carbon/react";
 import { ApiNotification } from "@/components/ApiNotification/ApiNotification";
 import { StatusTag } from "@/components/StatusTag/StatusTag";
+import { PerformerApplicationEditor } from "@/components/PerformerApplicationEditor/PerformerApplicationEditor";
+
+type TechnicalRider = {
+  soundSystem?: string;
+  lighting?: string;
+  stageDimensions?: string;
+  specialRequests?: string;
+};
 
 interface Application {
   id: number;
@@ -17,6 +25,7 @@ interface Application {
   requestedFee: number | string;
   status: string;
   appliedAt: string;
+  technicalRider: TechnicalRider;
 }
 
 export function PerformerApplications() {
@@ -25,14 +34,23 @@ export function PerformerApplications() {
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(true);
 
+  const fetchApplications = useCallback(async () => {
+    const response = await request("/api/v1/performers/me/applications", { cache: "no-store" });
+    if (!response.ok) throw new Error(await responseError(response));
+    const body = await response.json();
+    return body.applications;
+  }, [request]);
+
+  const loadApplications = useCallback(async () => {
+    setApplications(await fetchApplications());
+  }, [fetchApplications]);
+
   useEffect(() => {
     if (!ready) return;
     let active = true;
-    request("/api/v1/performers/me/applications")
-      .then(async (response) => {
-        if (!response.ok) throw new Error(await responseError(response));
-        const body = await response.json();
-        if (active) setApplications(body.applications);
+    fetchApplications()
+      .then((items) => {
+        if (active) setApplications(items);
       })
       .catch((reason: unknown) => {
         if (active)
@@ -44,7 +62,7 @@ export function PerformerApplications() {
     return () => {
       active = false;
     };
-  }, [ready, request]);
+  }, [fetchApplications, ready]);
 
   if (loading)
     return (
@@ -81,7 +99,12 @@ export function PerformerApplications() {
               Beküldve: {new Date(application.appliedAt).toLocaleDateString("hu-HU")}
             </div>
           </div>
-          <StatusTag status={application.status} />
+          <div className={styles.actions}>
+            <StatusTag status={application.status} />
+            {application.status === "PENDING" && (
+              <PerformerApplicationEditor application={application} onChanged={loadApplications} />
+            )}
+          </div>
         </div>
       ))}
     </section>
