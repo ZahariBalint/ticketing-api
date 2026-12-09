@@ -9,7 +9,14 @@ Install and start Docker Desktop, then from the repository root run:
 docker compose up --build
 ```
 
-Compose starts PostgreSQL, MongoDB, Redis, the reservation-expiry worker, and the Next.js app. Open [http://localhost:3000](http://localhost:3000). The API root is [http://localhost:3000/api/v1](http://localhost:3000/api/v1).
+Compose starts PostgreSQL, MongoDB, Redis, the reservation-expiry worker, the Next.js app, and a Caddy TLS reverse proxy. Open [https://localhost:8443](https://localhost:8443). The API root is [https://localhost:8443/api/v1](https://localhost:8443/api/v1). Caddy negotiates HTTP/2 over TLS; confirm `h2` in the browser's Network panel. The app container itself is only exposed inside the Docker network.
+
+The local Caddy certificate uses a private development CA. To trust it in Windows and avoid browser/Bruno certificate warnings, export and trust the local root certificate once:
+
+```powershell
+docker compose cp caddy:/data/caddy/pki/authorities/local/root.crt "$env:USERPROFILE\Downloads\ticketing-caddy-root.crt"
+certutil -user -addstore Root "$env:USERPROFILE\Downloads\ticketing-caddy-root.crt"
+```
 
 Next.js 16 is configured to use Webpack for development and production builds because Turbopack currently fails to resolve Carbon's SCSS imports in this project.
 
@@ -40,6 +47,14 @@ Sign in at `/login`, then open `/admin/events/new` to create an event. The admin
 | Review application | `PATCH /api/v1/admin/applications/{id}` | `200 OK` | [admin application route](./app/api/v1/admin/applications/%5Bid%5D/route.ts) |
 
 Only the performer who submitted an application can edit or delete it, and only while its status is `PENDING`; attempts after the admin approves or rejects it return `409 Conflict`. Event and application requests also use `400 Bad Request` for malformed IDs or JSON, `401 Unauthorized` for missing/invalid authentication, `403 Forbidden` for an incorrect role, `404 Not Found` for missing or inaccessible records, `415 Unsupported Media Type` for an unsupported merge-patch content type, `422 Unprocessable Content` for invalid fields, and `500 Internal Server Error` for unexpected failures. `409 Conflict` is also used for duplicate applications and event/ticket constraints.
+
+## HTTP headers, CORS, and fonts
+
+Use `Accept: application/hal+json, application/problem+json` to declare the response formats the API returns. JSON writes use `Content-Type: application/json`; merge-patch writes use `Content-Type: application/merge-patch+json`; protected routes use `Authorization: Bearer <token>`. GET responses include an `ETag`, so clients can send `If-None-Match: <etag>` and receive `304 Not Modified` when the resource has not changed. The API also returns `Location` for created resources, `X-Data-Source`, and `X-Response-Time-Ms`.
+
+The API CORS policy allows only the exact origins listed in `CORS_ORIGIN` (comma-separated for multiple origins), and allows `Accept`, `Authorization`, `Content-Type`, and `If-None-Match`. It does not enable credentialed cross-origin requests. CORS controls which websites may read API responses; the Content Security Policy controls resource sources. The CSP permits stylesheets from `fonts.googleapis.com` and font files only from `fonts.gstatic.com`. IBM Plex is loaded from Google Fonts and is not bundled in `public/fonts`.
+
+HTTP/2 is negotiated by TLS via Caddy, not selected with an HTTP request header. Do not manually set hop-by-hop headers such as `Connection`, `Keep-Alive`, or `Transfer-Encoding`; clients and the proxy handle protocol framing and compression.
 
 The database data is stored in Docker volumes and survives container restarts. Stop the services with `Ctrl+C` or `docker compose down`. To intentionally remove all local database data as well, run `docker compose down -v`.
 

@@ -1,0 +1,24 @@
+meta {
+  name: Head event
+  type: http
+  seq: 10
+}
+
+head {
+  url: {{baseUrl}}/api/v1/events/{{eventId}}
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{adminToken}}
+}
+
+headers {
+  Accept: application/hal+json, application/problem+json
+}
+
+assert {
+  res.status: 200
+  res.headers["content-type"]: contains(application/hal+json)
+}

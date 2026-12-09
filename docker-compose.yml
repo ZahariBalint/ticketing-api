@@ -97,19 +97,34 @@ services:
       REDIS_URL: redis://redis:6379
       AUTH_SECRET: ${AUTH_SECRET:-local-development-only-auth-secret-change-before-deploy}
       JWT_SECRET: ${JWT_SECRET:-local-development-only-jwt-secret-change-before-deploy}
-      AUTH_URL: http://localhost:3000
+      AUTH_URL: "${AUTH_URL:-https://localhost:8443}"
       AUTH_TRUST_HOST: "true"
       GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
       GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
       FACEBOOK_CLIENT_ID: ${FACEBOOK_CLIENT_ID:-}
       FACEBOOK_CLIENT_SECRET: ${FACEBOOK_CLIENT_SECRET:-}
-      CORS_ORIGIN: http://localhost:3000
+      CORS_ORIGIN: "${CORS_ORIGIN:-https://localhost:8443}"
       NODE_ENV: production
+    expose:
+      - "3000"
+    restart: unless-stopped
+
+  caddy:
+    image: caddy:2-alpine
+    depends_on:
+      app:
+        condition: service_started
     ports:
-      - "127.0.0.1:3000:3000"
+      - "127.0.0.1:8443:8443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
     restart: unless-stopped
 
 volumes:
   postgres_data:
   mongo_data:
   redis_data:
+  caddy_data:
+  caddy_config:

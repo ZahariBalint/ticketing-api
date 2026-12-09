@@ -11,13 +11,15 @@ export const metadata: Metadata = {
   description: "Explore live events, book tickets and manage artist applications.",
 };
 
-export default async function RootLayout({
-  children,
-}: Readonly<{ children: React.ReactNode }>) {
+export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   await headers();
 
   return (
     <html lang="hu">
+      <head>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
+      </head>
       <body className="cds--g10">
         <Providers>
           <SiteHeader />
