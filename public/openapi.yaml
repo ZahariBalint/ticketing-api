@@ -1,0 +1,1099 @@
+openapi: 3.1.0
+info:
+  title: Ticketing REST API
+  version: 1.4.1
+  description: |
+    Stateless ticketing API using HAL JSON, JWT Bearer authentication, and RFC 9457 Problem Details.
+    Follow the HAL links from the API root to discover resources and available actions.
+servers:
+  - url: https://localhost:8443/api/v1
+    description: Local Caddy TLS and HTTP/2 endpoint
+  - url: http://localhost:3000/api/v1
+    description: Local Next.js development endpoint
+security:
+  - bearerAuth: []
+paths:
+  /:
+    get:
+      operationId: getApiRoot
+      security: []
+      summary: Discover the API
+      responses:
+        "200":
+          description: HAL entry point with documentation, authentication, and resource links
+          content:
+            application/hal+json:
+              schema:
+                $ref: "#/components/schemas/HalResource"
+        default:
+          $ref: "#/components/responses/Problem"
+    head:
+      operationId: headApiRoot
+      security: []
+      summary: Get API root metadata without a body
+      responses:
+        "200":
+          description: Headers for the HAL entry point
+          headers:
+            Cache-Control:
+              schema: { type: string }
+        default:
+          $ref: "#/components/responses/Problem"
+    options:
+      $ref: "#/components/pathItems/Options"
+  /auth/register:
+    post:
+      operationId: register
+      security: []
+      summary: Create a customer or performer account
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Registration"
+      responses:
+        "201":
+          description: Account created
+          headers:
+            Location:
+              schema: { type: string, format: uri-reference }
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HalResource"
+        "400":
+          $ref: "#/components/responses/Problem"
+        "409":
+          $ref: "#/components/responses/Problem"
+        "422":
+          $ref: "#/components/responses/Problem"
+        default:
+          $ref: "#/components/responses/Problem"
+    options:
+      $ref: "#/components/pathItems/Options"
+  /auth/login:
+    post:
+      operationId: login
+      security: []
+      summary: Exchange email and password for a JWT
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Login"
+      responses:
+        "200":
+          description: One-hour Bearer token
+          headers:
+            Cache-Control:
+              schema: { type: string, example: no-store }
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Token"
+        "400":
+          $ref: "#/components/responses/Problem"
+        "401":
+          $ref: "#/components/responses/Problem"
+        "422":
+          $ref: "#/components/responses/Problem"
+        default:
+          $ref: "#/components/responses/Problem"
+    options:
+      $ref: "#/components/pathItems/Options"
+  /auth/token:
+    get:
+      operationId: getToken
+      summary: Issue a JWT for the authenticated user
+      description: Accepts a valid Bearer token or the browser's authenticated session.
+      responses:
+        "200":
+          description: One-hour Bearer token
+          headers:
+            Cache-Control:
+              schema: { type: string, example: no-store }
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Token"
+        "401":
+          $ref: "#/components/responses/Problem"
+        default:
+          $ref: "#/components/responses/Problem"
+    head:
+      operationId: headToken
+      summary: Get token response headers without a body
+      responses:
+        "200":
+          description: Headers for token response
+          headers:
+            Cache-Control:
+              schema: { type: string, example: no-store }
+        default:
+          $ref: "#/components/responses/Problem"
+    options:
+      $ref: "#/components/pathItems/Options"
+  /auth/me:
+    get:
+      operationId: getCurrentUser
+      summary: Get the authenticated user's profile
+      responses:
+        "200":
+          description: Current user profile with HAL links
+          headers:
+            Cache-Control:
+              schema: { type: string, example: no-store }
+          content:
+            application/hal+json:
+              schema:
+                $ref: "#/components/schemas/HalResource"
+        "401":
+          $ref: "#/components/responses/Problem"
+        default:
+          $ref: "#/components/responses/Problem"
+    head:
+      operationId: headCurrentUser
+      summary: Get current-user response headers without a body
+      responses:
+        "200":
+          description: Headers for current-user representation
+          headers:
+            Cache-Control:
+              schema: { type: string, example: no-store }
+        default:
+          $ref: "#/components/responses/Problem"
+    options:
+      $ref: "#/components/pathItems/Options"
+  /events:
+    get:
+      operationId: listEvents
+      security:
+        - bearerAuth: []
+        - {}
+      summary: List published events
+      description: Administrators also see non-published events. Supports conditional GET using If-None-Match.
+      parameters:
+        - $ref: "#/components/parameters/IfNoneMatch"
+      responses:
+        "200":
+          description: HAL event collection
+          headers:
+            ETag:
+              schema: { type: string }
+            Cache-Control:
+              schema: { type: string }
+          content:
+            application/hal+json:
+              schema:
+                $ref: "#/components/schemas/HalResource"
+        "304":
+          description: The event collection has not changed
+          headers:
+            ETag:
+              schema: { type: string }
+            Cache-Control:
+              schema: { type: string }
+        "401":
+          $ref: "#/components/responses/Problem"
+        default:
+          $ref: "#/components/responses/Problem"
+    head:
+      operationId: headEvents
+      security:
+        - bearerAuth: []
+        - {}
+      summary: Get event collection headers without a body
+      responses:
+        "200":
+          description: Headers for event collection representation
+          headers:
+            ETag:
+              schema: { type: string }
+            Cache-Control:
+              schema: { type: string }
+        "304":
+          description: The event collection has not changed
+        default:
+          $ref: "#/components/responses/Problem"
+    post:
+      operationId: createEvent
+      summary: Create an event and its ticket types
+      x-required-role: ROLE_ADMIN
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/EventCreate"
+      responses:
+        "201":
+          description: Event created
+          headers:
+            Location:
+              schema: { type: string, format: uri-reference }
+          content:
+            application/hal+json:
+              schema:
+                $ref: "#/components/schemas/HalResource"
+        "400":
+          $ref: "#/components/responses/Problem"
+        "401":
+          $ref: "#/components/responses/Problem"
+        "403":
+          $ref: "#/components/responses/Problem"
+        "422":
+          $ref: "#/components/responses/Problem"
+        default:
+          $ref: "#/components/responses/Problem"
+    options:
+      $ref: "#/components/pathItems/Options"
+  /events/{id}:
+    parameters:
+      - $ref: "#/components/parameters/Id"
+    get:
+      operationId: getEvent
+      security:
+        - bearerAuth: []
+        - {}
+      summary: Get an event representation
+      parameters:
+        - $ref: "#/components/parameters/IfNoneMatch"
+      responses:
+        "200":
+          description: Event representation with role-aware HAL links
+          headers:
+            ETag:
+              schema: { type: string }
+            Cache-Control:
+              schema: { type: string }
+          content:
+            application/hal+json:
+              schema:
+                $ref: "#/components/schemas/HalResource"
+        "304":
+          description: The event has not changed
+          headers:
+            ETag:
+              schema: { type: string }
+            Cache-Control:
+              schema: { type: string }
+        "400":
+          $ref: "#/components/responses/Problem"
+        "404":
+          $ref: "#/components/responses/Problem"
+        default:
+          $ref: "#/components/responses/Problem"
+    head:
+      operationId: headEvent
+      security:
+        - bearerAuth: []
+        - {}
+      summary: Get event response headers without a body
+      parameters:
+        - $ref: "#/components/parameters/IfNoneMatch"
+      responses:
+        "200":
+          description: Headers for the event representation
+          headers:
+            ETag:
+              schema: { type: string }
+            Cache-Control:
+              schema: { type: string }
+        "304":
+          description: The event has not changed
+        default:
+          $ref: "#/components/responses/Problem"
+    put:
+      operationId: replaceEvent
+      summary: Replace the editable event fields
+      description: Requires all editable core fields. Ticket types and description are changed with PATCH.
+      x-required-role: ROLE_ADMIN
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/EventPut"
+      responses:
+        "200":
+          description: Event fields replaced
+          content:
+            application/hal+json:
+              schema:
+                $ref: "#/components/schemas/HalResource"
+        "400":
+          $ref: "#/components/responses/Problem"
+        "401":
+          $ref: "#/components/responses/Problem"
+        "403":
+          $ref: "#/components/responses/Problem"
+        "404":
+          $ref: "#/components/responses/Problem"
+        "422":
+          $ref: "#/components/responses/Problem"
+        default:
+          $ref: "#/components/responses/Problem"
+    patch:
+      operationId: patchEvent
+      summary: Apply an RFC 7396 JSON Merge Patch
+      x-required-role: ROLE_ADMIN
+      requestBody:
+        required: true
+        content:
+          application/merge-patch+json:
+            schema:
+              $ref: "#/components/schemas/EventPatch"
+      responses:
+        "200":
+          description: Event updated
+          content:
+            application/hal+json:
+              schema:
+                $ref: "#/components/schemas/HalResource"
+        "400":
+          $ref: "#/components/responses/Problem"
+        "401":
+          $ref: "#/components/responses/Problem"
+        "403":
+          $ref: "#/components/responses/Problem"
+        "404":
+          $ref: "#/components/responses/Problem"
+        "409":
+          $ref: "#/components/responses/Problem"
+        "415":
+          $ref: "#/components/responses/Problem"
+        "422":
+          $ref: "#/components/responses/Problem"
+        default:
+          $ref: "#/components/responses/Problem"
+    delete:
+      operationId: deleteEvent
+      summary: Delete an event
+      x-required-role: ROLE_ADMIN
+      responses:
+        "204":
+          description: Event deleted
+        "401":
+          $ref: "#/components/responses/Problem"
+        "403":
+          $ref: "#/components/responses/Problem"
+        "404":
+          $ref: "#/components/responses/Problem"
+        "409":
+          $ref: "#/components/responses/Problem"
+        default:
+          $ref: "#/components/responses/Problem"
+    options:
+      $ref: "#/components/pathItems/Options"
+  /events/{id}/applications:
+    parameters:
+      - $ref: "#/components/parameters/Id"
+    post:
+      operationId: applyToEvent
+      summary: Submit a performer application and technical rider
+      x-required-role: ROLE_PERFORMER
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ApplicationCreate"
+      responses:
+        "201":
+          description: Application created
+          headers:
+            Location:
+              schema: { type: string, format: uri-reference }
+          content:
+            application/hal+json:
+              schema:
+                $ref: "#/components/schemas/HalResource"
+        "400":
+          $ref: "#/components/responses/Problem"
+        "401":
+          $ref: "#/components/responses/Problem"
+        "403":
+          $ref: "#/components/responses/Problem"
+        "404":
+          $ref: "#/components/responses/Problem"
+        "409":
+          $ref: "#/components/responses/Problem"
+        "422":
+          $ref: "#/components/responses/Problem"
+        default:
+          $ref: "#/components/responses/Problem"
+    options:
+      $ref: "#/components/pathItems/Options"
+  /events/{id}/applications/{applicationId}:
+    parameters:
+      - $ref: "#/components/parameters/Id"
+      - $ref: "#/components/parameters/ApplicationId"
+    patch:
+      operationId: patchPerformerApplication
+      summary: Update a pending application using JSON Merge Patch
+      x-required-role: ROLE_PERFORMER
+      requestBody:
+        required: true
+        content:
+          application/merge-patch+json:
+            schema:
+              $ref: "#/components/schemas/ApplicationPatch"
+      responses:
+        "200":
+          description: Application updated
+          content:
+            application/hal+json:
+              schema:
+                $ref: "#/components/schemas/HalResource"
+        "400":
+          $ref: "#/components/responses/Problem"
+        "401":
+          $ref: "#/components/responses/Problem"
+        "403":
+          $ref: "#/components/responses/Problem"
+        "404":
+          $ref: "#/components/responses/Problem"
+        "409":
+          $ref: "#/components/responses/Problem"
+        "415":
+          $ref: "#/components/responses/Problem"
+        "422":
+          $ref: "#/components/responses/Problem"
+        default:
+          $ref: "#/components/responses/Problem"
+    delete:
+      operationId: deletePerformerApplication
+      summary: Delete a pending application
+      x-required-role: ROLE_PERFORMER
+      responses:
+        "204":
+          description: Application deleted
+        "401":
+          $ref: "#/components/responses/Problem"
+        "403":
+          $ref: "#/components/responses/Problem"
+        "404":
+          $ref: "#/components/responses/Problem"
+        "409":
+          $ref: "#/components/responses/Problem"
+        default:
+          $ref: "#/components/responses/Problem"
+    options:
+      $ref: "#/components/pathItems/Options"
+  /events/{id}/reviews:
+    parameters:
+      - $ref: "#/components/parameters/Id"
+    get:
+      operationId: listEventReviews
+      security: []
+      summary: List reviews for an event
+      responses:
+        "200":
+          description: HAL review collection
+          headers:
+            Cache-Control:
+              schema: { type: string }
+          content:
+            application/hal+json:
+              schema:
+                $ref: "#/components/schemas/HalResource"
+        "400":
+          $ref: "#/components/responses/Problem"
+        "404":
+          $ref: "#/components/responses/Problem"
+        default:
+          $ref: "#/components/responses/Problem"
+    head:
+      operationId: headEventReviews
+      security: []
+      summary: Get review collection headers without a body
+      responses:
+        "200":
+          description: Headers for the review collection
+          headers:
+            Cache-Control:
+              schema: { type: string }
+        default:
+          $ref: "#/components/responses/Problem"
+    post:
+      operationId: createEventReview
+      summary: Review a completed event after attending
+      x-required-role: ROLE_USER
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ReviewCreate"
+      responses:
+        "201":
+          description: Review created
+          headers:
+            Location:
+              schema: { type: string, format: uri-reference }
+          content:
+            application/hal+json:
+              schema:
+                $ref: "#/components/schemas/HalResource"
+        "400":
+          $ref: "#/components/responses/Problem"
+        "401":
+          $ref: "#/components/responses/Problem"
+        "403":
+          $ref: "#/components/responses/Problem"
+        "404":
+          $ref: "#/components/responses/Problem"
+        "409":
+          $ref: "#/components/responses/Problem"
+        "422":
+          $ref: "#/components/responses/Problem"
+        default:
+          $ref: "#/components/responses/Problem"
+    options:
+      $ref: "#/components/pathItems/Options"
+  /performers/me/applications:
+    get:
+      operationId: listMyApplications
+      summary: List applications submitted by the authenticated performer
+      x-required-role: ROLE_PERFORMER
+      responses:
+        "200":
+          description: HAL application collection
+          headers:
+            Cache-Control:
+              schema: { type: string, example: private, no-store }
+          content:
+            application/hal+json:
+              schema:
+                $ref: "#/components/schemas/HalResource"
+        "401":
+          $ref: "#/components/responses/Problem"
+        "403":
+          $ref: "#/components/responses/Problem"
+        default:
+          $ref: "#/components/responses/Problem"
+    head:
+      operationId: headMyApplications
+      summary: Get application collection headers without a body
+      x-required-role: ROLE_PERFORMER
+      responses:
+        "200":
+          description: Headers for the application collection
+          headers:
+            Cache-Control:
+              schema: { type: string, example: private, no-store }
+        default:
+          $ref: "#/components/responses/Problem"
+    options:
+      $ref: "#/components/pathItems/Options"
+  /admin/applications:
+    get:
+      operationId: listApplicationsForAdmin
+      summary: List applications and technical rider details
+      x-required-role: ROLE_ADMIN
+      responses:
+        "200":
+          description: HAL application queue
+          headers:
+            Cache-Control:
+              schema: { type: string, example: private, no-store }
+          content:
+            application/hal+json:
+              schema:
+                $ref: "#/components/schemas/HalResource"
+        "401":
+          $ref: "#/components/responses/Problem"
+        "403":
+          $ref: "#/components/responses/Problem"
+        default:
+          $ref: "#/components/responses/Problem"
+    head:
+      operationId: headAdminApplications
+      summary: Get application queue headers without a body
+      x-required-role: ROLE_ADMIN
+      responses:
+        "200":
+          description: Headers for application queue
+          headers:
+            Cache-Control:
+              schema: { type: string, example: private, no-store }
+        default:
+          $ref: "#/components/responses/Problem"
+    options:
+      $ref: "#/components/pathItems/Options"
+  /admin/applications/{id}:
+    parameters:
+      - $ref: "#/components/parameters/Id"
+    patch:
+      operationId: reviewApplication
+      summary: Approve or reject a pending application
+      x-required-role: ROLE_ADMIN
+      requestBody:
+        required: true
+        content:
+          application/merge-patch+json:
+            schema:
+              $ref: "#/components/schemas/AdminApplicationPatch"
+      responses:
+        "200":
+          description: Application reviewed
+          content:
+            application/hal+json:
+              schema:
+                $ref: "#/components/schemas/HalResource"
+        "400":
+          $ref: "#/components/responses/Problem"
+        "401":
+          $ref: "#/components/responses/Problem"
+        "403":
+          $ref: "#/components/responses/Problem"
+        "404":
+          $ref: "#/components/responses/Problem"
+        "409":
+          $ref: "#/components/responses/Problem"
+        "415":
+          $ref: "#/components/responses/Problem"
+        "422":
+          $ref: "#/components/responses/Problem"
+        default:
+          $ref: "#/components/responses/Problem"
+    options:
+      $ref: "#/components/pathItems/Options"
+  /admin/storage-stats:
+    get:
+      operationId: getStorageStats
+      summary: Inspect PostgreSQL, MongoDB, and Redis statistics
+      x-required-role: ROLE_ADMIN
+      responses:
+        "200":
+          description: Storage diagnostics
+          headers:
+            Cache-Control:
+              schema: { type: string, example: private, no-store }
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HalResource"
+        "401":
+          $ref: "#/components/responses/Problem"
+        "403":
+          $ref: "#/components/responses/Problem"
+        default:
+          $ref: "#/components/responses/Problem"
+    head:
+      operationId: headStorageStats
+      summary: Get storage statistics headers without a body
+      x-required-role: ROLE_ADMIN
+      responses:
+        "200":
+          description: Headers for storage diagnostics
+          headers:
+            Cache-Control:
+              schema: { type: string, example: private, no-store }
+        default:
+          $ref: "#/components/responses/Problem"
+    options:
+      $ref: "#/components/pathItems/Options"
+  /reservations:
+    post:
+      operationId: createReservation
+      summary: Reserve tickets for ten minutes
+      x-required-role: ROLE_USER
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ReservationCreate"
+      responses:
+        "201":
+          description: Reservation created
+          headers:
+            Location:
+              schema: { type: string, format: uri-reference }
+          content:
+            application/hal+json:
+              schema:
+                $ref: "#/components/schemas/HalResource"
+        "400":
+          $ref: "#/components/responses/Problem"
+        "401":
+          $ref: "#/components/responses/Problem"
+        "403":
+          $ref: "#/components/responses/Problem"
+        "404":
+          $ref: "#/components/responses/Problem"
+        "409":
+          $ref: "#/components/responses/Problem"
+        "422":
+          $ref: "#/components/responses/Problem"
+        default:
+          $ref: "#/components/responses/Problem"
+    options:
+      $ref: "#/components/pathItems/Options"
+  /reservations/{id}:
+    parameters:
+      - $ref: "#/components/parameters/Id"
+    get:
+      operationId: getReservation
+      summary: Get reservation details and remaining time
+      responses:
+        "200":
+          description: Reservation representation with available actions
+          headers:
+            Cache-Control:
+              schema: { type: string, example: private, no-store }
+          content:
+            application/hal+json:
+              schema:
+                $ref: "#/components/schemas/HalResource"
+        "400":
+          $ref: "#/components/responses/Problem"
+        "401":
+          $ref: "#/components/responses/Problem"
+        "404":
+          $ref: "#/components/responses/Problem"
+        default:
+          $ref: "#/components/responses/Problem"
+    head:
+      operationId: headReservation
+      summary: Get reservation headers without a body
+      responses:
+        "200":
+          description: Headers for reservation representation
+          headers:
+            Cache-Control:
+              schema: { type: string, example: private, no-store }
+        default:
+          $ref: "#/components/responses/Problem"
+    delete:
+      operationId: cancelReservation
+      summary: Cancel a pending reservation
+      responses:
+        "200":
+          description: Reservation marked as cancelled
+          content:
+            application/hal+json:
+              schema:
+                $ref: "#/components/schemas/HalResource"
+        "400":
+          $ref: "#/components/responses/Problem"
+        "401":
+          $ref: "#/components/responses/Problem"
+        "404":
+          $ref: "#/components/responses/Problem"
+        "409":
+          $ref: "#/components/responses/Problem"
+        default:
+          $ref: "#/components/responses/Problem"
+    options:
+      $ref: "#/components/pathItems/Options"
+  /reservations/{id}/payment:
+    parameters:
+      - $ref: "#/components/parameters/Id"
+    post:
+      operationId: payReservation
+      summary: Simulate a payment; no real charge is made
+      x-required-role: ROLE_USER
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Payment"
+      responses:
+        "201":
+          description: Reservation confirmed with a ticket link
+          content:
+            application/hal+json:
+              schema:
+                $ref: "#/components/schemas/HalResource"
+        "400":
+          $ref: "#/components/responses/Problem"
+        "401":
+          $ref: "#/components/responses/Problem"
+        "403":
+          $ref: "#/components/responses/Problem"
+        "404":
+          $ref: "#/components/responses/Problem"
+        "409":
+          $ref: "#/components/responses/Problem"
+        "410":
+          $ref: "#/components/responses/Problem"
+        "422":
+          $ref: "#/components/responses/Problem"
+        default:
+          $ref: "#/components/responses/Problem"
+    options:
+      $ref: "#/components/pathItems/Options"
+  /reservations/{id}/ticket:
+    parameters:
+      - $ref: "#/components/parameters/Id"
+    get:
+      operationId: getTicket
+      summary: Download a confirmed ticket as JSON
+      responses:
+        "200":
+          description: Ticket representation
+          headers:
+            Cache-Control:
+              schema: { type: string, example: private, no-store }
+            Content-Disposition:
+              schema: { type: string }
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+        "400":
+          $ref: "#/components/responses/Problem"
+        "401":
+          $ref: "#/components/responses/Problem"
+        "404":
+          $ref: "#/components/responses/Problem"
+        default:
+          $ref: "#/components/responses/Problem"
+    head:
+      operationId: headTicket
+      summary: Get ticket headers without a body
+      responses:
+        "200":
+          description: Headers for ticket representation
+          headers:
+            Cache-Control:
+              schema: { type: string, example: private, no-store }
+            Content-Disposition:
+              schema: { type: string }
+        default:
+          $ref: "#/components/responses/Problem"
+    options:
+      $ref: "#/components/pathItems/Options"
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  parameters:
+    Id:
+      name: id
+      in: path
+      required: true
+      description: Numeric resource identifier
+      schema:
+        type: string
+        pattern: "^[0-9]+$"
+    ApplicationId:
+      name: applicationId
+      in: path
+      required: true
+      description: Numeric application identifier
+      schema:
+        type: string
+        pattern: "^[0-9]+$"
+    IfNoneMatch:
+      name: If-None-Match
+      in: header
+      required: false
+      description: Entity tag validator; use * to match any current representation.
+      schema:
+        type: string
+  pathItems:
+    Options:
+      options:
+        security: []
+        summary: Describe cross-origin and resource method capabilities
+        responses:
+          "204":
+            description: CORS preflight accepted
+            headers:
+              Allow:
+                schema: { type: string }
+              Access-Control-Allow-Origin:
+                schema: { type: string }
+              Access-Control-Allow-Methods:
+                schema: { type: string }
+              Access-Control-Allow-Headers:
+                schema: { type: string }
+              Access-Control-Expose-Headers:
+                schema: { type: string }
+              Access-Control-Max-Age:
+                schema: { type: integer }
+          default:
+            $ref: "#/components/responses/Problem"
+  schemas:
+    HalResource:
+      type: object
+      description: HAL JSON resource; resource-specific properties vary by endpoint.
+      additionalProperties: true
+      properties:
+        _links:
+          type: object
+          additionalProperties:
+            oneOf:
+              - $ref: "#/components/schemas/HalLink"
+              - type: array
+                items:
+                  $ref: "#/components/schemas/HalLink"
+    HalLink:
+      type: object
+      required: [href]
+      properties:
+        href:
+          type: string
+          format: uri-reference
+        type:
+          type: string
+        title:
+          type: string
+        method:
+          type: string
+    Problem:
+      type: object
+      required: [type, title, status]
+      properties:
+        type:
+          type: string
+          format: uri-reference
+        title:
+          type: string
+        status:
+          type: integer
+        detail:
+          type: string
+        instance:
+          type: string
+          format: uri-reference
+      additionalProperties: true
+    Registration:
+      type: object
+      required: [email, password, name]
+      properties:
+        email: { type: string, format: email, maxLength: 255 }
+        password: { type: string, minLength: 8, maxLength: 72 }
+        name: { type: string, minLength: 2, maxLength: 100 }
+        role: { type: string, enum: [ROLE_USER, ROLE_PERFORMER], default: ROLE_USER }
+    Login:
+      type: object
+      required: [email, password]
+      properties:
+        email: { type: string, format: email }
+        password: { type: string, minLength: 1 }
+    Token:
+      type: object
+      required: [accessToken, tokenType, expiresIn]
+      properties:
+        accessToken: { type: string }
+        tokenType: { type: string, example: Bearer }
+        expiresIn: { type: integer, example: 3600 }
+    TicketType:
+      type: object
+      required: [name, price, totalQuantity]
+      properties:
+        id: { type: integer, minimum: 1 }
+        name: { type: string, minLength: 1, maxLength: 50 }
+        price: { type: number, minimum: 0 }
+        totalQuantity: { type: integer, minimum: 1 }
+    EventCreate:
+      type: object
+      required: [title, location, startTime, endTime, ticketTypes]
+      properties:
+        title: { type: string, minLength: 2, maxLength: 200 }
+        location: { type: string, minLength: 2, maxLength: 255 }
+        startTime: { type: string, format: date-time }
+        endTime: { type: string, format: date-time }
+        status: { type: string, enum: [DRAFT, PUBLISHED, CANCELLED, COMPLETED], default: DRAFT }
+        description: { type: string, maxLength: 10000 }
+        ticketTypes:
+          type: array
+          minItems: 1
+          maxItems: 20
+          items:
+            $ref: "#/components/schemas/NewTicketType"
+    NewTicketType:
+      type: object
+      required: [name, price, totalQuantity]
+      properties:
+        name: { type: string, minLength: 1, maxLength: 50 }
+        price: { type: number, minimum: 0 }
+        totalQuantity: { type: integer, minimum: 1 }
+    EventPut:
+      type: object
+      required: [title, location, startTime, endTime, status]
+      properties:
+        title: { type: string, minLength: 2, maxLength: 200 }
+        location: { type: string, minLength: 2, maxLength: 255 }
+        startTime: { type: string, format: date-time }
+        endTime: { type: string, format: date-time }
+        status: { type: string, enum: [DRAFT, PUBLISHED, CANCELLED, COMPLETED] }
+    EventPatch:
+      type: object
+      minProperties: 1
+      properties:
+        title: { type: string, minLength: 2, maxLength: 200 }
+        location: { type: string, minLength: 2, maxLength: 255 }
+        startTime: { type: string, format: date-time }
+        endTime: { type: string, format: date-time }
+        status: { type: string, enum: [DRAFT, PUBLISHED, CANCELLED, COMPLETED] }
+        description: { type: [string, "null"], maxLength: 10000 }
+        ticketTypes:
+          type: array
+          minItems: 1
+          maxItems: 20
+          items:
+            $ref: "#/components/schemas/TicketType"
+    TechnicalRider:
+      type: object
+      properties:
+        soundSystem: { type: string, maxLength: 500 }
+        lighting: { type: string, maxLength: 500 }
+        stageDimensions: { type: string, maxLength: 500 }
+        specialRequests: { type: string, maxLength: 2000 }
+    ApplicationCreate:
+      type: object
+      required: [stageName, genre, requestedFee]
+      properties:
+        stageName: { type: string, minLength: 2, maxLength: 100 }
+        genre: { type: string, minLength: 2, maxLength: 50 }
+        requestedFee: { type: number, minimum: 0 }
+        technicalRider:
+          $ref: "#/components/schemas/TechnicalRider"
+    ApplicationPatch:
+      type: object
+      minProperties: 1
+      properties:
+        stageName: { type: string, minLength: 2, maxLength: 100 }
+        genre: { type: string, minLength: 2, maxLength: 50 }
+        requestedFee: { type: number, minimum: 0 }
+        technicalRider:
+          $ref: "#/components/schemas/TechnicalRider"
+    AdminApplicationPatch:
+      type: object
+      required: [status]
+      properties:
+        status: { type: string, enum: [APPROVED, REJECTED] }
+    ReservationCreate:
+      type: object
+      required: [ticketTypeId, quantity]
+      properties:
+        ticketTypeId: { type: integer, minimum: 1 }
+        quantity: { type: integer, minimum: 1, maximum: 10 }
+    Payment:
+      type: object
+      properties:
+        paymentMethod: { type: string, enum: [DEMO_CARD, DEMO_WALLET], default: DEMO_CARD }
+    ReviewCreate:
+      type: object
+      required: [rating, comment]
+      properties:
+        rating: { type: integer, minimum: 1, maximum: 5 }
+        comment: { type: string, minLength: 2, maxLength: 2000 }
+  responses:
+    Problem:
+      description: RFC 9457 Problem Details response
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/Problem"

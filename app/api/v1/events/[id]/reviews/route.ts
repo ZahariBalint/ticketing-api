@@ -39,7 +39,10 @@ export async function GET(request: Request, context: RouteContext) {
       },
       200,
       "postgres+mongo",
-      { "Content-Type": "application/hal+json; charset=utf-8" },
+      {
+        "Content-Type": "application/hal+json; charset=utf-8",
+        "Cache-Control": "public, max-age=0, must-revalidate",
+      },
     );
   } catch (error) {
     return apiProblem(request, error);

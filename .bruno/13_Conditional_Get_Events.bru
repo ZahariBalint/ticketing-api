@@ -1,0 +1,21 @@
+meta {
+  name: Conditional GET events
+  type: http
+  seq: 13
+}
+
+get {
+  url: {{baseUrl}}/api/v1/events
+  body: none
+  auth: none
+}
+
+headers {
+  Accept: application/hal+json, application/problem+json
+  If-None-Match: *
+}
+
+assert {
+  res.status: 304
+  res.headers["etag"]: isNotEmpty
+}

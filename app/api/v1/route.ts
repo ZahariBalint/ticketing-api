@@ -8,6 +8,8 @@ export async function GET(request: Request) {
     const links: HalLinks = {
       self: { href: "/api/v1" },
       collection: { href: "/api/v1/events", title: "Events" },
+      "service-desc": { href: "/openapi.yaml", type: "text/yaml" },
+      "service-doc": { href: "/api-docs" },
       register: { href: "/api/v1/auth/register", method: "POST" },
       login: { href: "/api/v1/auth/login", method: "POST" },
     };

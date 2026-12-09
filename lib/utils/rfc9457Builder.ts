@@ -24,7 +24,10 @@ export function problem(
   };
   return Response.json(body, {
     status,
-    headers: { "Content-Type": "application/problem+json; charset=utf-8" },
+    headers: {
+      "Cache-Control": "no-store",
+      "Content-Type": "application/problem+json; charset=utf-8",
+    },
   });
 }
 

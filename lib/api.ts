@@ -9,6 +9,9 @@ export function apiResponse(
   headers: HeadersInit = {},
 ): Response {
   const responseHeaders = new Headers(headers);
+  if (!responseHeaders.has("Cache-Control")) {
+    responseHeaders.set("Cache-Control", "no-store");
+  }
   responseHeaders.set("X-Data-Source", source);
   responseHeaders.set(
     "X-Response-Time-Ms",

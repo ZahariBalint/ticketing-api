@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.4.1
+
+- Documented REST constraints and completed the OpenAPI and Swagger UI documentation.
+- Added conditional GET coverage, cache directives, and RFC 9457 responses for unknown API routes and methods.
+
 ## 1.4.0
 
 - Removed Google and Facebook sign-in; authentication now uses email and password only.

@@ -18,7 +18,7 @@ docker compose cp caddy:/data/caddy/pki/authorities/local/root.crt "$env:USERPRO
 certutil -user -addstore Root "$env:USERPROFILE\Downloads\ticketing-caddy-root.crt"
 ```
 
-Next.js 16 is configured to use Webpack for development and production builds because Turbopack currently fails to resolve Carbon's SCSS imports in this project.
+The development server uses Webpack to resolve Carbon's SCSS imports. In this workspace, the existing `build` script invokes Turbopack, which currently fails to resolve Carbon's SCSS imports; `npx next build --webpack` is the working production build command.
 
 
 Authentication uses email and password. The Compose configuration uses development-only authentication secrets by default. To use your own, copy `.env.example` to `.env` and set `AUTH_SECRET` and `JWT_SECRET`; each must be at least 32 characters, and they should be different.
@@ -65,6 +65,25 @@ Use `Accept: application/hal+json, application/problem+json` to declare the resp
 The API CORS policy allows only the exact origins listed in `CORS_ORIGIN` (comma-separated for multiple origins), and allows `Accept`, `Authorization`, `Content-Type`, and `If-None-Match`. It does not enable credentialed cross-origin requests. CORS controls which websites may read API responses; the Content Security Policy controls resource sources. The CSP permits stylesheets from `fonts.googleapis.com` and font files only from `fonts.gstatic.com`. IBM Plex is loaded from Google Fonts and is not bundled in `public/fonts`.
 
 HTTP/2 is negotiated by TLS via Caddy, not selected with an HTTP request header. Do not manually set hop-by-hop headers such as `Connection`, `Keep-Alive`, or `Transfer-Encoding`; clients and the proxy handle protocol framing and compression.
+
+## REST constraints and API documentation
+
+The API follows the REST constraints as follows:
+
+- **Client-server:** the Next.js API exposes HTTP resources and representations; the browser and Bruno clients handle presentation and request orchestration.
+- **Stateless:** each API request carries its identity in a signed, expiring JWT Bearer token (or, for browser pages, the JWT-backed NextAuth cookie). No API workflow depends on server-side session state. Reservation and inventory records are domain data, not sessions.
+- **Cache:** public event GET responses carry `Cache-Control` and an `ETag`; private or changing responses use `private, no-store` or `no-store`. Clients can use `If-None-Match` to receive `304 Not Modified`.
+- **Uniform interface:** resources have stable URI patterns, use standard HTTP methods and status codes, and return HAL JSON links and affordances. `Content-Type`, `Accept`, status codes, and Problem Details make messages self-descriptive; links communicate relationships and available actions.
+- **Layered system:** Caddy terminates TLS and negotiates HTTP/2, while the Next.js API uses PostgreSQL, MongoDB, and Redis behind the application boundary.
+- **Code-on-demand:** not used; it is optional in the assignment.
+
+The API root at `/api/v1` is the entry point. Its HAL links lead to the event collection, authentication operations and role-specific resources. HAL responses use registered relation types such as `self`, `collection`, `item`, `profile`, and `payment`; action links state their HTTP method.
+
+The local database seeds an administrator, and public registration creates customer or performer accounts. The API checks roles and ownership: for example, only the submitting performer can edit or delete their pending application, and only the reservation owner or an administrator can access a reservation.
+
+The OpenAPI 3.1 description is served at [`/openapi.yaml`](./public/openapi.yaml), and the interactive Swagger UI is available at [`/api-docs`](https://localhost:8443/api-docs). Both URLs are linked from the API root. `public/openapi.yaml` is the canonical contract and is included in the standalone Docker image.
+
+Bruno's `13_Conditional_Get_Events` request sends `If-None-Match: *` and expects `304 Not Modified`. It can be run after configuring the collection environment and obtaining a valid TLS certificate, just like the other requests.
 
 The database data is stored in Docker volumes and survives container restarts. Stop the services with `Ctrl+C` or `docker compose down`. To intentionally remove all local database data as well, run `docker compose down -v`.
 
