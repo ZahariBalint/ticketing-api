@@ -34,7 +34,10 @@ const patchSchema = z
 
 async function findEvent(id: string) {
   const result = await query(
-    `SELECT e.id, e.title, e.location, e.start_time AS "startTime",
+    `SELECT e.id, e.title, e.location, e.image_id AS "imageId",
+            e.image_url AS "imageUrl", e.image_alt AS "imageAlt",
+            e.image_author AS "imageAuthor", e.image_author_url AS "imageAuthorUrl",
+            e.image_page_url AS "imagePageUrl", e.start_time AS "startTime",
             e.end_time AS "endTime", e.status, e.created_at AS "createdAt",
             COALESCE(
               json_agg(json_build_object(

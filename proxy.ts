@@ -20,7 +20,7 @@ export function proxy(request: NextRequest) {
     "default-src 'self'",
     `script-src 'self' 'nonce-${nonce}' 'strict-dynamic'${process.env.NODE_ENV === "development" ? " 'unsafe-eval'" : ""}`,
     "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
-    "img-src 'self' data:",
+    "img-src 'self' data: blob: https://images.unsplash.com",
     "font-src https://fonts.gstatic.com",
     "connect-src 'self' https://fonts.googleapis.com https://fonts.gstatic.com",
     "base-uri 'self'",

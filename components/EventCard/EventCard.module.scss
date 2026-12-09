@@ -2,9 +2,7 @@
 @use "@carbon/themes" as theme;
 @use "@carbon/layout";
 .eventCard {
-  display: block;
   overflow: hidden;
-  padding: 0;
   background: theme.get("layer-01");
   transition:
     box-shadow 0.18s ease,
@@ -13,6 +11,11 @@
 .eventCard:hover {
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
   transform: translateY(-2px);
+}
+.eventTile {
+  display: block;
+  overflow: hidden;
+  padding: 0;
 }
 .eventArt {
   position: relative;
@@ -58,6 +61,9 @@
   width: 135px;
   height: 135px;
 }
+.eventImage {
+  object-fit: cover;
+}
 .eventDate {
   z-index: 1;
   padding: 6px 9px;
@@ -92,4 +98,13 @@
 .price {
   font-size: var(--cds-body-01-font-size);
   font-weight: 600;
+}
+.imageCredit {
+  margin: 0;
+  padding: 6px 12px;
+  color: theme.get("text-secondary");
+  font-size: var(--cds-label-01-font-size);
+}
+.imageCredit a {
+  color: inherit;
 }

@@ -6,6 +6,7 @@ import { query, transaction } from "@/lib/db/postgres";
 import { getOptionalRequestUser, requireRole } from "@/lib/auth-utils";
 import { ApiError } from "@/lib/utils/rfc9457Builder";
 import { hal } from "@/lib/utils/halBuilder";
+import { findUnsplashEventImage } from "@/lib/unsplash";
 
 const ticketSchema = z.object({
   name: z.string().trim().min(1).max(50),
@@ -28,7 +29,10 @@ export async function GET(request: Request) {
     const user = await getOptionalRequestUser(request);
     const showAll = user?.role === "ROLE_ADMIN";
     const result = await query(
-      `SELECT e.id, e.title, e.location, e.start_time AS "startTime",
+      `SELECT e.id, e.title, e.location, e.image_id AS "imageId",
+              e.image_url AS "imageUrl", e.image_alt AS "imageAlt",
+              e.image_author AS "imageAuthor", e.image_author_url AS "imageAuthorUrl",
+              e.image_page_url AS "imagePageUrl", e.start_time AS "startTime",
               e.end_time AS "endTime", e.status,
               COALESCE(
                 json_agg(json_build_object(
@@ -87,17 +91,30 @@ export async function POST(request: Request) {
       );
     }
 
+    const image = await findUnsplashEventImage(`${parsed.data.title} ${parsed.data.location}`);
     const event = await transaction(async (client) => {
       const created = await client.query(
-        `INSERT INTO events (title, location, start_time, end_time, status)
-         VALUES ($1, $2, $3, $4, $5)
-         RETURNING id, title, location, start_time AS "startTime", end_time AS "endTime", status`,
+        `INSERT INTO events (
+           title, location, start_time, end_time, status, image_id, image_url, image_alt,
+           image_author, image_author_url, image_page_url
+         )
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)
+         RETURNING id, title, location, image_id AS "imageId", image_url AS "imageUrl",
+                   image_alt AS "imageAlt", image_author AS "imageAuthor",
+                   image_author_url AS "imageAuthorUrl", image_page_url AS "imagePageUrl",
+                   start_time AS "startTime", end_time AS "endTime", status`,
         [
           parsed.data.title,
           parsed.data.location,
           parsed.data.startTime,
           parsed.data.endTime,
           parsed.data.status,
+          image.imageId,
+          image.imageUrl,
+          image.imageAlt,
+          image.imageAuthor,
+          image.imageAuthorUrl,
+          image.imagePageUrl,
         ],
       );
       const id = created.rows[0].id;

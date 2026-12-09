@@ -1,9 +1,9 @@
-# Szoftverarchitekturális Projektterv: Next.js Full-Stack Koncert- és Fesztiváljegy-értékesítő Rendszer (v4 - Auth & OAuth 2.0)
+# Szoftverarchitekturális Projektterv: Next.js Full-Stack Koncert- és Fesztiváljegy-értékesítő Rendszer
 
 Ez a dokumentum a **Koncert- és Fesztiváljegy-értékesítő Rendszer (Ticketing API & Web Application)** frissített (v3), teljes körű szoftverarchitekturális projektterve. A specifikáció a **GitHub Copilot** és a fejlesztőcsapat számára készült, hogy egyértelmű, lépésről lépésre implementálható útmutatót nyújtson a **Next.js 15 (App Router)** alapú full-stack alkalmazás megvalósításához, kiegészítve a **háromszintű felhasználói szerepkör- és jogosultságkezeléssel (RBAC)**.
 
 A projekt kettős célt szolgál:
-1. **Szigorú REST API Backend**: Hiánytalanul teljesíti a tantárgyi követelményeket (Hitelesítés email/jelszó és Google / Facebook OAuth 2.0-val, (Roy Fielding-féle REST elvek, Richardson érettségi modell 3. szintje / HATEOAS, RFC 9457 hibakezelés, RFC 7396 JSON Merge Patch, HTTP gyorsítótárazás ETag-gel, hibrid PostgreSQL + MongoDB + Redis adatmenedzsment, ACID tranzakciókezelés és Bruno tesztkollekció).
+1. **Szigorú REST API Backend**: Hiánytalanul teljesíti a tantárgyi követelményeket (email/jelszó alapú hitelesítés, Roy Fielding-féle REST elvek, Richardson érettségi modell 3. szintje / HATEOAS, RFC 9457 hibakezelés, RFC 7396 JSON Merge Patch, HTTP gyorsítótárazás ETag-gel, hibrid PostgreSQL + MongoDB + Redis adatmenedzsment, ACID tranzakciókezelés és Bruno tesztkollekció).
 2. **Modern Full-Stack Webes Felület (Plusz Funkció)**: Egy Next.js React frontendet biztosít három elkülönített szerepkörrel (Vásárló, Előadó, Adminisztrátor), a HATEOAS hipermédia linkek vizuális elemzésével, az élő zárolási számlálóval és az adminisztrációs tárolási diagnosztikával.
 
 ---
@@ -297,7 +297,7 @@ ticketing-nextjs/
 │   │   ├── events/new/page.tsx     # Új esemény létrehozása form
 │   │   └── applications/page.tsx   # Előadói jelentkezések elbírálása (Approve/Reject)
 │   ├── api/
-│   │   ├── auth/[...nextauth]/route.ts # NextAuth.js OAuth 2.0 Handler (Google, Facebook, Credentials)
+│   │   ├── auth/[...nextauth]/route.ts # NextAuth.js credentials handler
 │   │   └── v1/                     # REST API Végpontok (Route Handlers)
 │   │       ├── auth/
 │   │       │   ├── register/route.ts # POST /api/v1/auth/register
@@ -338,7 +338,7 @@ ticketing-nextjs/
 │   │   ├── postgres.ts             # pg Connection Pool
 │   │   ├── mongodb.ts              # MongoClient kapcsolatkezelő
 │   │   └── redis.ts                # ioredis In-Memory kliens
-│   ├── auth.ts                     # NextAuth.js (Auth.js v5) konfiguráció (GoogleProvider, FacebookProvider, CredentialsProvider)
+│   ├── auth.ts                     # NextAuth.js (Auth.js v5) email/jelszó konfiguráció
 │   ├── services/
 │   │   ├── event.service.ts        # Eseménykezelés (Postgres + Mongo)
 │   │   ├── application.service.ts  # Előadói jelentkezések & Elbírálás

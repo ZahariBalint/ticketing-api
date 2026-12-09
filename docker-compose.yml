@@ -99,12 +99,11 @@ services:
       JWT_SECRET: ${JWT_SECRET:-local-development-only-jwt-secret-change-before-deploy}
       AUTH_URL: "${AUTH_URL:-https://localhost:8443}"
       AUTH_TRUST_HOST: "true"
-      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
-      GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
-      FACEBOOK_CLIENT_ID: ${FACEBOOK_CLIENT_ID:-}
-      FACEBOOK_CLIENT_SECRET: ${FACEBOOK_CLIENT_SECRET:-}
+      UNSPLASH_ACCESS_KEY: ${UNSPLASH_ACCESS_KEY:-}
       CORS_ORIGIN: "${CORS_ORIGIN:-https://localhost:8443}"
       NODE_ENV: production
+    volumes:
+      - next_image_cache:/app/.next/cache/images
     expose:
       - "3000"
     restart: unless-stopped
@@ -128,3 +127,4 @@ volumes:
   redis_data:
   caddy_data:
   caddy_config:
+  next_image_cache:

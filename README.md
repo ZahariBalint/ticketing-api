@@ -21,11 +21,21 @@ certutil -user -addstore Root "$env:USERPROFILE\Downloads\ticketing-caddy-root.c
 Next.js 16 is configured to use Webpack for development and production builds because Turbopack currently fails to resolve Carbon's SCSS imports in this project.
 
 
-The Compose configuration uses development-only authentication secrets by default. To use your own, copy `.env.example` to `.env` and set `AUTH_SECRET` and `JWT_SECRET`; each must be at least 32 characters, and they should be different. OAuth is optional and disabled unless provider credentials are configured.
+Authentication uses email and password. The Compose configuration uses development-only authentication secrets by default. To use your own, copy `.env.example` to `.env` and set `AUTH_SECRET` and `JWT_SECRET`; each must be at least 32 characters, and they should be different.
 
 ```powershell
 Copy-Item .env.example .env
 ```
+
+Event creation searches Unsplash once using the event title and location. Register an Unsplash application and set its Access Key as `UNSPLASH_ACCESS_KEY` in `.env`; the selected image URL, photo ID, and attribution are saved on the event in PostgreSQL. Event cards use Next.js image optimization with a one-year minimum cache lifetime. The `next_image_cache` Docker volume preserves optimized images when the app container is recreated. Removing volumes with `docker compose down -v` also removes this cache.
+
+For an existing PostgreSQL volume created before event images were added, apply the schema update once from the repository root:
+
+```powershell
+Get-Content .\db\migrations\002_event_images.sql | docker compose exec -T postgres psql -U ticketing -d ticketing
+```
+
+Fresh databases receive the image columns through `db/init.sql`.
 
 For local development, Compose seeds an admin account automatically:
 

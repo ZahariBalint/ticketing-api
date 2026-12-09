@@ -14,6 +14,12 @@ CREATE TABLE IF NOT EXISTS events (
     start_time TIMESTAMPTZ NOT NULL,
     end_time TIMESTAMPTZ NOT NULL,
     status VARCHAR(20) NOT NULL CHECK (status IN ('DRAFT', 'PUBLISHED', 'CANCELLED', 'COMPLETED')),
+    image_id TEXT,
+    image_url TEXT,
+    image_alt TEXT,
+    image_author TEXT,
+    image_author_url TEXT,
+    image_page_url TEXT,
     created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
     CONSTRAINT chk_event_times CHECK (end_time > start_time)
 );

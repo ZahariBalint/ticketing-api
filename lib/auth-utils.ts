@@ -110,27 +110,6 @@ export async function verifyCredentials(email: string, password: string) {
   };
 }
 
-export async function upsertOAuthUser(email: string, name: string) {
-  const result = await query<{
-    id: string;
-    user_email: string;
-    full_name: string;
-    role: UserRole;
-  }>(
-    `INSERT INTO users (user_email, full_name, role)
-     VALUES ($1, $2, 'ROLE_USER')
-     ON CONFLICT (user_email) DO UPDATE SET full_name = EXCLUDED.full_name
-     RETURNING id, user_email, full_name, role`,
-    [email.toLowerCase(), name],
-  );
-  return {
-    id: result.rows[0].id,
-    email: result.rows[0].user_email,
-    name: result.rows[0].full_name,
-    role: result.rows[0].role,
-  };
-}
-
 export function isUserRole(value: unknown): value is UserRole {
   return value === "ROLE_USER" || value === "ROLE_PERFORMER" || value === "ROLE_ADMIN";
 }

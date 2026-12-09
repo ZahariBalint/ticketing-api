@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.4.0
+
+- Removed Google and Facebook sign-in; authentication now uses email and password only.
+
+## 1.3.0
+
+- Added persistent Unsplash event images with long-lived Next.js image caching.
+
 ## 1.2.0
 
 - Added local HTTP/2 over TLS through Caddy, tightened CORS, and restricted fonts to Google Fonts with CSP.

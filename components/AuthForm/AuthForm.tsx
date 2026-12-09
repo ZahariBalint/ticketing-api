@@ -50,17 +50,6 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
     }
   }
 
-  async function social(provider: "google" | "facebook") {
-    setError("");
-    try {
-      await signIn(provider, { callbackUrl: "/" });
-    } catch {
-      setError(
-        "Az OAuth szolgáltató nincs konfigurálva. Állítsd be a kliensazonosítót és a titkot a környezetben.",
-      );
-    }
-  }
-
   return (
     <div className={styles.authWrap}>
       <section className={styles.authCard}>
@@ -119,15 +108,6 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
             {busy ? "Folyamatban…" : isRegister ? "Fiók létrehozása" : "Belépés"}
           </Button>
         </form>
-        <div className={styles.divider}>vagy folytatás ezzel</div>
-        <div className={styles.authProviders}>
-          <Button type="button" kind="tertiary" onClick={() => social("google")}>
-            Folytatás Google-fiókkal
-          </Button>
-          <Button type="button" kind="tertiary" onClick={() => social("facebook")}>
-            Folytatás Facebook-fiókkal
-          </Button>
-        </div>
         <p className={styles.notice}>
           {isRegister ? (
             <>

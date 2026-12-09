@@ -37,25 +37,6 @@
   display: grid;
   gap: layout.$spacing-06;
 }
-.divider {
-  display: flex;
-  align-items: center;
-  gap: layout.$spacing-04;
-  margin: 19px 0;
-  color: theme.get("text-secondary");
-  font-size: var(--cds-label-01-font-size);
-}
-.divider::before,
-.divider::after {
-  height: 1px;
-  flex: 1;
-  background: theme.get("border-subtle-01");
-  content: "";
-}
-.authProviders {
-  display: grid;
-  gap: layout.$spacing-03;
-}
 .notice {
   margin: layout.$spacing-05 0;
   color: theme.get("text-secondary");
