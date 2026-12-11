@@ -1,7 +1,6 @@
 @use "@carbon/type" as type;
 @use "@carbon/themes" as theme;
 @use "@carbon/layout";
-@use "@carbon/grid/scss/breakpoint" as breakpoint;
 .loading {
   padding: layout.$spacing-07 0;
   color: theme.get("text-secondary");
@@ -26,16 +25,19 @@
   text-transform: uppercase;
 }
 .eventMeta {
-  display: flex;
   align-items: center;
-  gap: 7px;
   color: theme.get("text-secondary");
   font-size: var(--cds-label-01-font-size);
 }
 .detailLayout {
-  display: grid;
-  grid-template-columns: minmax(0, 1.5fr) minmax(280px, 0.75fr);
-  gap: layout.$spacing-06;
+  width: 100%;
+}
+.detailColumn {
+  min-width: 0;
+}
+.bookingColumn {
+  min-width: 0;
+  align-self: start;
 }
 .panel {
   padding: layout.$spacing-06;
@@ -51,10 +53,8 @@
   color: theme.get("text-secondary");
 }
 .reservationLine {
-  display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: layout.$spacing-05;
   padding: layout.$spacing-04 0;
   border-top: 1px solid theme.get("border-subtle-01");
 }
@@ -65,9 +65,4 @@
 }
 .textLink:hover {
   color: theme.get("link-primary");
-}
-@include breakpoint.breakpoint-down("lg") {
-  .detailLayout {
-    grid-template-columns: 1fr;
-  }
 }

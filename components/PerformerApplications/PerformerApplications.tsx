@@ -3,7 +3,7 @@ import styles from "./PerformerApplications.module.scss";
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { responseError, useApi } from "@/app/providers";
-import { InlineLoading } from "@carbon/react";
+import { InlineLoading, Section, Stack } from "@carbon/react";
 import { ApiNotification } from "@/components/ApiNotification/ApiNotification";
 import { StatusTag } from "@/components/StatusTag/StatusTag";
 import { PerformerApplicationEditor } from "@/components/PerformerApplicationEditor/PerformerApplicationEditor";
@@ -85,9 +85,14 @@ export function PerformerApplications() {
       </div>
     );
   return (
-    <section className={styles.panel}>
+    <Section className={styles.panel}>
       {applications.map((application) => (
-        <div className={styles.applicationRow} key={application.id}>
+        <Stack
+          className={styles.applicationRow}
+          key={application.id}
+          orientation="horizontal"
+          gap={5}
+        >
           <div>
             <Link href={`/events/${application.eventId}`}>
               <strong>{application.eventTitle}</strong>
@@ -99,14 +104,14 @@ export function PerformerApplications() {
               Beküldve: {new Date(application.appliedAt).toLocaleDateString("hu-HU")}
             </div>
           </div>
-          <div className={styles.actions}>
+          <Stack className={styles.actions} orientation="horizontal" gap={3}>
             <StatusTag status={application.status} />
             {application.status === "PENDING" && (
               <PerformerApplicationEditor application={application} onChanged={loadApplications} />
             )}
-          </div>
-        </div>
+          </Stack>
+        </Stack>
       ))}
-    </section>
+    </Section>
   );
 }

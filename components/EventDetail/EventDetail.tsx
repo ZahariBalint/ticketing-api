@@ -9,7 +9,7 @@ import { TicketSelector } from "@/components/TicketSelector/TicketSelector";
 import { PerformerApplyForm } from "@/components/PerformerApplyForm/PerformerApplyForm";
 import { ReviewsPanel } from "@/components/ReviewsPanel/ReviewsPanel";
 import { Calendar, Location } from "@carbon/icons-react";
-import { InlineLoading, Tag } from "@carbon/react";
+import { Column, Grid, Heading, InlineLoading, Section, Stack, Tag } from "@carbon/react";
 
 interface EventData {
   id: number;
@@ -70,52 +70,54 @@ export function EventDetail({ id }: { id: string }) {
         <span className={styles.eyebrow}>
           <Location size={16} /> {event.location}
         </span>
-        <h1>{event.title}</h1>
-        <p className={styles.eventMeta}>
+        <Heading>{event.title}</Heading>
+        <Stack as="p" className={styles.eventMeta} orientation="horizontal" gap="7px">
           <Calendar size={16} />{" "}
           {date.toLocaleString("hu-HU", { dateStyle: "long", timeStyle: "short" })}
           <Tag type={event.status === "PUBLISHED" ? "green" : "warm-gray"} size="sm">
             {event.status}
           </Tag>
-        </p>
+        </Stack>
       </div>
-      <div className={styles.detailLayout}>
-        <div style={{ display: "grid", gap: 18 }}>
-          <section className={styles.panel}>
-            <span className={styles.eyebrow}>Az eseményről</span>
-            <h2 style={{ marginTop: 10 }}>Egy este, ami sokáig veled marad.</h2>
-            <p className={styles.muted} style={{ lineHeight: 1.8 }}>
-              {event.description ||
-                "Készülj fel egy különleges élményre. Válaszd ki a jegyedet, és foglald le a helyed még ma."}
-            </p>
-            <div className={styles.reservationLine}>
-              <span className={styles.muted}>Helyszín</span>
-              <strong>{event.location}</strong>
-            </div>
-            <div className={styles.reservationLine}>
-              <span className={styles.muted}>Kezdés</span>
-              <strong>
-                {date.toLocaleString("hu-HU", { dateStyle: "medium", timeStyle: "short" })}
-              </strong>
-            </div>
-          </section>
-          <HateoasInspector data={raw} />
-          {event.status === "COMPLETED" && (
-            <ReviewsPanel
-              eventId={id}
-              canReview={
-                session?.user?.role === "ROLE_USER" || session?.user?.role === "ROLE_PERFORMER"
-              }
-            />
-          )}
-        </div>
-        <div style={{ display: "grid", gap: 18, alignContent: "start" }}>
+      <Grid className={styles.detailLayout}>
+        <Column sm={4} md={8} lg={12} xlg={12} max={12} className={styles.detailColumn}>
+          <Stack gap={6}>
+            <Section className={styles.panel}>
+              <span className={styles.eyebrow}>Az eseményről</span>
+              <Heading style={{ marginTop: 10 }}>Egy este, ami sokáig veled marad.</Heading>
+              <p className={styles.muted} style={{ lineHeight: 1.8 }}>
+                {event.description ||
+                  "Készülj fel egy különleges élményre. Válaszd ki a jegyedet, és foglald le a helyed még ma."}
+              </p>
+              <Stack className={styles.reservationLine} orientation="horizontal" gap={5}>
+                <span className={styles.muted}>Helyszín</span>
+                <strong>{event.location}</strong>
+              </Stack>
+              <Stack className={styles.reservationLine} orientation="horizontal" gap={5}>
+                <span className={styles.muted}>Kezdés</span>
+                <strong>
+                  {date.toLocaleString("hu-HU", { dateStyle: "medium", timeStyle: "short" })}
+                </strong>
+              </Stack>
+            </Section>
+            {session?.user?.role === "ROLE_ADMIN" && <HateoasInspector data={raw} />}
+            {event.status === "COMPLETED" && (
+              <ReviewsPanel
+                eventId={id}
+                canReview={
+                  session?.user?.role === "ROLE_USER" || session?.user?.role === "ROLE_PERFORMER"
+                }
+              />
+            )}
+          </Stack>
+        </Column>
+        <Column sm={4} md={8} lg={4} xlg={4} max={4} className={styles.bookingColumn}>
           {session?.user?.role === "ROLE_PERFORMER" ? (
             <PerformerApplyForm eventId={id} />
           ) : (
-            <section className={styles.panel}>
+            <Section className={styles.panel}>
               <span className={styles.eyebrow}>Jegyek</span>
-              <h2 style={{ marginTop: 9 }}>Biztosítsd a helyed</h2>
+              <Heading style={{ marginTop: 9 }}>Biztosítsd a helyed</Heading>
               {session?.user?.role === "ROLE_USER" ? (
                 <TicketSelector ticketTypes={event.ticketTypes} />
               ) : (
@@ -126,10 +128,10 @@ export function EventDetail({ id }: { id: string }) {
                   jegyfoglaláshoz.
                 </div>
               )}
-            </section>
+            </Section>
           )}
-        </div>
-      </div>
+        </Column>
+      </Grid>
     </div>
   );
 }

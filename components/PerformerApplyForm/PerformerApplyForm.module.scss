@@ -13,10 +13,6 @@
   letter-spacing: 1.2px;
   text-transform: uppercase;
 }
-.form {
-  display: grid;
-  gap: layout.$spacing-06;
-}
 .formGrid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));

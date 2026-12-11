@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { signOut, useSession } from "next-auth/react";
 import { ArrowRight, Logout } from "@carbon/icons-react";
-import { Button } from "@carbon/react";
+import { Button, Stack } from "@carbon/react";
 import styles from "./SiteHeader.module.scss";
 
 export function SiteHeader() {
@@ -11,12 +11,18 @@ export function SiteHeader() {
 
   return (
     <header className={styles.siteHeader}>
-      <div className={`shell ${styles.nav}`}>
+      <Stack className={`shell ${styles.nav}`} orientation="horizontal" gap="var(--nav-gap)">
         <Link className={styles.brand} href="/">
           <span className={styles.brandMark}>T</span>
           ticketing
         </Link>
-        <nav className={styles.navLinks} aria-label="Fő navigáció">
+        <Stack
+          as="nav"
+          className={styles.navLinks}
+          orientation="horizontal"
+          gap="var(--nav-link-gap)"
+          aria-label="Fő navigáció"
+        >
           <Link href="/">Események</Link>
           {role === "ROLE_PERFORMER" && (
             <Link className={styles.optional} href="/performer">
@@ -28,8 +34,8 @@ export function SiteHeader() {
               Admin
             </Link>
           )}
-        </nav>
-        <div className={styles.navUser}>
+        </Stack>
+        <Stack className={styles.navUser} orientation="horizontal" gap={4}>
           {status === "authenticated" ? (
             <>
               <span className={styles.navUserName}>{session.user.name}</span>
@@ -57,8 +63,8 @@ export function SiteHeader() {
               Belépés
             </Button>
           )}
-        </div>
-      </div>
+        </Stack>
+      </Stack>
     </header>
   );
 }

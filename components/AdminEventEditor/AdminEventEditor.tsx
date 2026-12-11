@@ -9,6 +9,7 @@ import {
   Modal,
   Select,
   SelectItem,
+  Stack,
   TextInput,
 } from "@carbon/react";
 import { responseError, useApi } from "@/app/providers";
@@ -193,7 +194,7 @@ export function AdminEventEditor() {
         }
         size="lg"
       >
-        <div className={styles.content}>
+        <Stack gap={6}>
           {loadingEvents ? (
             <InlineLoading description="Események betöltése" status="active" />
           ) : (
@@ -288,7 +289,7 @@ export function AdminEventEditor() {
               subtitle={error}
             />
           )}
-        </div>
+        </Stack>
       </Modal>
     </>
   );

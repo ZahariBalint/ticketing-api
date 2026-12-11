@@ -2,7 +2,17 @@
 import styles from "./ReviewsPanel.module.scss";
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { responseError, useApi } from "@/app/providers";
-import { Button, InlineNotification, Select, SelectItem, Tag, TextArea } from "@carbon/react";
+import {
+  Button,
+  Heading,
+  InlineNotification,
+  Section,
+  Select,
+  SelectItem,
+  Stack,
+  Tag,
+  TextArea,
+} from "@carbon/react";
 
 interface Review {
   id: string;
@@ -59,12 +69,12 @@ export function ReviewsPanel({ eventId, canReview }: { eventId: string; canRevie
   }
 
   return (
-    <section className={styles.panel}>
+    <Section className={styles.panel}>
       <span className={styles.eyebrow}>Közösségi visszajelzések</span>
-      <h2 style={{ marginTop: 9 }}>Értékelések</h2>
+      <Heading style={{ marginTop: 9 }}>Értékelések</Heading>
       {!reviews.length && <p className={styles.muted}>Még nincs értékelés ehhez az eseményhez.</p>}
       {reviews.map((review) => (
-        <div className={styles.applicationRow} key={review.id}>
+        <Stack className={styles.applicationRow} key={review.id} orientation="horizontal" gap={5}>
           <div>
             <strong>{review.userName || "Résztvevő"}</strong>
             <div className={styles.muted} style={{ fontSize: 12, marginTop: 5 }}>
@@ -74,50 +84,52 @@ export function ReviewsPanel({ eventId, canReview }: { eventId: string; canRevie
           <Tag type="blue" size="sm">
             {review.rating}/5
           </Tag>
-        </div>
+        </Stack>
       ))}
       {canReview && (
-        <form className={styles.form} onSubmit={submit} style={{ marginTop: 17 }}>
-          <div className={styles.formGrid}>
-            <Select id="rating" name="rating" labelText="Értékelés" defaultValue="5">
-              <SelectItem value="5" text="5 — Kiváló" />
-              <SelectItem value="4" text="4 — Nagyon jó" />
-              <SelectItem value="3" text="3 — Jó" />
-              <SelectItem value="2" text="2 — Közepes" />
-              <SelectItem value="1" text="1 — Gyenge" />
-            </Select>
-            <TextArea
-              id="comment"
-              name="comment"
-              labelText="Vélemény"
-              required
-              minLength={2}
-              maxLength={2000}
-            />
-          </div>
-          {error && (
-            <InlineNotification
-              kind="error"
-              lowContrast
-              hideCloseButton
-              title="Nem sikerült az értékelés"
-              subtitle={error}
-            />
-          )}
-          {message && (
-            <InlineNotification
-              kind="success"
-              lowContrast
-              hideCloseButton
-              title="Értékelés elküldve"
-              subtitle={message}
-            />
-          )}
-          <Button type="submit" disabled={!ready}>
-            Értékelés elküldése
-          </Button>
+        <form onSubmit={submit} style={{ marginTop: 17 }}>
+          <Stack gap={6}>
+            <div className={styles.formGrid}>
+              <Select id="rating" name="rating" labelText="Értékelés" defaultValue="5">
+                <SelectItem value="5" text="5 — Kiváló" />
+                <SelectItem value="4" text="4 — Nagyon jó" />
+                <SelectItem value="3" text="3 — Jó" />
+                <SelectItem value="2" text="2 — Közepes" />
+                <SelectItem value="1" text="1 — Gyenge" />
+              </Select>
+              <TextArea
+                id="comment"
+                name="comment"
+                labelText="Vélemény"
+                required
+                minLength={2}
+                maxLength={2000}
+              />
+            </div>
+            {error && (
+              <InlineNotification
+                kind="error"
+                lowContrast
+                hideCloseButton
+                title="Nem sikerült az értékelés"
+                subtitle={error}
+              />
+            )}
+            {message && (
+              <InlineNotification
+                kind="success"
+                lowContrast
+                hideCloseButton
+                title="Értékelés elküldve"
+                subtitle={message}
+              />
+            )}
+            <Button type="submit" disabled={!ready}>
+              Értékelés elküldése
+            </Button>
+          </Stack>
         </form>
       )}
-    </section>
+    </Section>
   );
 }

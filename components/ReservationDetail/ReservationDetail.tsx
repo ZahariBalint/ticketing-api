@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { useApi, responseError } from "@/app/providers";
 import { ReservationTimer } from "@/components/ReservationTimer/ReservationTimer";
-import { Button, InlineNotification, InlineLoading } from "@carbon/react";
+import { Button, Heading, InlineNotification, InlineLoading, Section, Stack } from "@carbon/react";
 import { ApiNotification } from "@/components/ApiNotification/ApiNotification";
 import { StatusTag } from "@/components/StatusTag/StatusTag";
 
@@ -118,76 +118,81 @@ export function ReservationDetail({ id }: { id: string }) {
     <div className="shell page">
       <div className={styles.pageTitle}>
         <span className={styles.eyebrow}>Foglalás #{reservation.id}</span>
-        <h1>{reservation.status === "CONFIRMED" ? "Ott találkozunk." : "A helyed félretettük."}</h1>
+        <Heading>
+          {reservation.status === "CONFIRMED" ? "Ott találkozunk." : "A helyed félretettük."}
+        </Heading>
         <p>
           {reservation.eventTitle} · {reservation.ticketName}
         </p>
       </div>
-      <div className={styles.detailLayout}>
-        <section className={styles.panel}>
-          <div className={styles.reservationLine}>
-            <span className={styles.muted}>Állapot</span>
-            <StatusTag status={reservation.status} />
-          </div>
-          <div className={styles.reservationLine}>
-            <span className={styles.muted}>Jegy</span>
-            <strong>
-              {reservation.ticketName} · {reservation.quantity} db
-            </strong>
-          </div>
-          <div className={styles.reservationLine}>
-            <span className={styles.muted}>Fizetendő</span>
-            <strong>{Number(reservation.totalPrice).toLocaleString("hu-HU")} Ft</strong>
-          </div>
+      <Section className={styles.panel}>
+        <Stack className={styles.reservationLine} orientation="horizontal" gap={5}>
+          <span className={styles.muted}>Állapot</span>
+          <StatusTag status={reservation.status} />
+        </Stack>
+        <Stack className={styles.reservationLine} orientation="horizontal" gap={5}>
+          <span className={styles.muted}>Jegy</span>
+          <strong>
+            {reservation.ticketName} · {reservation.quantity} db
+          </strong>
+        </Stack>
+        <Stack className={styles.reservationLine} orientation="horizontal" gap={5}>
+          <span className={styles.muted}>Fizetendő</span>
+          <strong>{Number(reservation.totalPrice).toLocaleString("hu-HU")} Ft</strong>
+        </Stack>
+        {reservation.status === "PENDING" && (
+          <Stack className={styles.reservationLine} orientation="horizontal" gap={5}>
+            <span className={styles.muted}>Lejárat</span>
+            <ReservationTimer seconds={reservation.secondsRemaining} />
+          </Stack>
+        )}
+        <Stack
+          className={styles.inlineActions}
+          orientation="horizontal"
+          gap={3}
+          style={{ marginTop: 22 }}
+        >
           {reservation.status === "PENDING" && (
-            <div className={styles.reservationLine}>
-              <span className={styles.muted}>Lejárat</span>
-              <ReservationTimer seconds={reservation.secondsRemaining} />
-            </div>
+            <>
+              <Button onClick={pay} disabled={busy || !reservation.secondsRemaining}>
+                {busy ? "Folyamatban…" : "Fizetés · demó"}
+              </Button>
+              <Button kind="danger" onClick={cancel} disabled={busy}>
+                Foglalás lemondása
+              </Button>
+            </>
           )}
-          <div className={styles.inlineActions} style={{ marginTop: 22 }}>
-            {reservation.status === "PENDING" && (
-              <>
-                <Button onClick={pay} disabled={busy || !reservation.secondsRemaining}>
-                  {busy ? "Folyamatban…" : "Fizetés · demó"}
-                </Button>
-                <Button kind="danger" onClick={cancel} disabled={busy}>
-                  Foglalás lemondása
-                </Button>
-              </>
-            )}
-            {reservation.status === "CONFIRMED" && (
-              <Button onClick={downloadTicket}>E-jegy letöltése ↓</Button>
-            )}
-            <Button as={Link} href={`/events/${reservation.eventId}`} kind="tertiary">
-              Esemény megtekintése
-            </Button>
-          </div>
-          {message && (
-            <InlineNotification
-              className={styles.message}
-              kind="success"
-              lowContrast
-              hideCloseButton
-              title="Fizetés sikeres"
-              subtitle={message}
-            />
+          {reservation.status === "CONFIRMED" && (
+            <Button onClick={downloadTicket}>E-jegy letöltése ↓</Button>
           )}
-          {error && (
-            <InlineNotification
-              className={styles.message}
-              kind="error"
-              lowContrast
-              hideCloseButton
-              title="A művelet nem sikerült"
-              subtitle={error}
-            />
-          )}
-          <p className={styles.notice}>
-            A demó fizetés tesztelési célú, valódi pénzmozgás nem történik.
-          </p>
-        </section>
-      </div>
+          <Button as={Link} href={`/events/${reservation.eventId}`} kind="tertiary">
+            Esemény megtekintése
+          </Button>
+        </Stack>
+        {message && (
+          <InlineNotification
+            className={styles.message}
+            kind="success"
+            lowContrast
+            hideCloseButton
+            title="Fizetés sikeres"
+            subtitle={message}
+          />
+        )}
+        {error && (
+          <InlineNotification
+            className={styles.message}
+            kind="error"
+            lowContrast
+            hideCloseButton
+            title="A művelet nem sikerült"
+            subtitle={error}
+          />
+        )}
+        <p className={styles.notice}>
+          A demó fizetés tesztelési célú, valódi pénzmozgás nem történik.
+        </p>
+      </Section>
     </div>
   );
 }

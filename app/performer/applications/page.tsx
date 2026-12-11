@@ -1,5 +1,6 @@
 import { auth } from "@/auth";
 import { redirect } from "next/navigation";
+import { Heading } from "@carbon/react";
 import { PerformerApplications } from "@/components/PerformerApplications/PerformerApplications";
 
 export default async function PerformerApplicationsPage() {
@@ -10,7 +11,7 @@ export default async function PerformerApplicationsPage() {
     <div className="shell page">
       <div className="page-title">
         <span className="eyebrow">Előadói portál</span>
-        <h1>Jelentkezéseim</h1>
+        <Heading>Jelentkezéseim</Heading>
         <p>Kövesd a jelentkezéseid státuszát.</p>
       </div>
       <PerformerApplications />

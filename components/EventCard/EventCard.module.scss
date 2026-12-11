@@ -81,14 +81,11 @@
   font-weight: 600;
 }
 .eventMeta {
-  display: flex;
   align-items: center;
-  gap: 7px;
   color: theme.get("text-secondary");
   font-size: var(--cds-label-01-font-size);
 }
 .cardFoot {
-  display: flex;
   align-items: center;
   justify-content: space-between;
   margin-top: 18px;

@@ -2,7 +2,7 @@
 
 import styles from "./PerformerApplicationEditor.module.scss";
 import { useState } from "react";
-import { Button, InlineNotification, Modal, TextArea, TextInput } from "@carbon/react";
+import { Button, InlineNotification, Modal, Stack, TextArea, TextInput } from "@carbon/react";
 import { responseError, useApi } from "@/app/providers";
 
 type TechnicalRider = {
@@ -151,7 +151,7 @@ export function PerformerApplicationEditor({ application, onChanged }: Props) {
         size="md"
       >
         {confirmDelete ? (
-          <div className={styles.content}>
+          <Stack gap={5}>
             <p>Biztosan törlöd ezt a jelentkezést? Ezt a műveletet nem lehet visszavonni.</p>
             {error && (
               <InlineNotification
@@ -162,9 +162,9 @@ export function PerformerApplicationEditor({ application, onChanged }: Props) {
                 subtitle={error}
               />
             )}
-          </div>
+          </Stack>
         ) : (
-          <div className={styles.content}>
+          <Stack gap={5}>
             <div className={styles.formGrid}>
               <TextInput
                 id={`application-stage-name-${application.id}`}
@@ -277,7 +277,7 @@ export function PerformerApplicationEditor({ application, onChanged }: Props) {
             >
               Jelentkezés törlése
             </Button>
-          </div>
+          </Stack>
         )}
       </Modal>
     </>

@@ -3,7 +3,7 @@ import styles from "./TicketSelector.module.scss";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { responseError, useApi } from "@/app/providers";
-import { Button, InlineNotification, Select, SelectItem } from "@carbon/react";
+import { Button, InlineNotification, Select, SelectItem, Stack } from "@carbon/react";
 
 interface TicketType {
   id: number;
@@ -43,7 +43,7 @@ export function TicketSelector({ ticketTypes }: { ticketTypes: TicketType[] }) {
   return (
     <div>
       {ticketTypes.map((ticket) => (
-        <div className={styles.ticketRow} key={ticket.id}>
+        <Stack className={styles.ticketRow} key={ticket.id} orientation="horizontal" gap={5}>
           <div>
             <strong>{ticket.name}</strong>
             <div className={styles.muted} style={{ fontSize: 12, marginTop: 5 }}>
@@ -51,7 +51,7 @@ export function TicketSelector({ ticketTypes }: { ticketTypes: TicketType[] }) {
               elérhető
             </div>
           </div>
-          <div className={styles.inlineActions}>
+          <Stack className={styles.inlineActions} orientation="horizontal" gap={3}>
             <Select
               id={`quantity-${ticket.id}`}
               labelText="Darabszám"
@@ -76,8 +76,8 @@ export function TicketSelector({ ticketTypes }: { ticketTypes: TicketType[] }) {
             >
               {busy === ticket.id ? "…" : "Foglalás"}
             </Button>
-          </div>
-        </div>
+          </Stack>
+        </Stack>
       ))}
       {error && (
         <InlineNotification

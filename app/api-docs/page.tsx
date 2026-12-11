@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Heading, Section } from "@carbon/react";
 import { SwaggerClient } from "@/components/ApiDocumentation/SwaggerClient";
 
 export const metadata: Metadata = {
@@ -7,9 +8,9 @@ export const metadata: Metadata = {
 
 export default function ApiDocumentationPage() {
   return (
-    <section>
-      <h1>Ticketing API documentation</h1>
+    <Section level={1}>
+      <Heading>Ticketing API documentation</Heading>
       <SwaggerClient />
-    </section>
+    </Section>
   );
 }

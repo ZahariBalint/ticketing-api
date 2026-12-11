@@ -3,7 +3,7 @@ import styles from "./AdminStats.module.scss";
 
 import { useEffect, useState } from "react";
 import { responseError, useApi } from "@/app/providers";
-import { InlineLoading } from "@carbon/react";
+import { Heading, InlineLoading, Section } from "@carbon/react";
 import { ApiNotification } from "@/components/ApiNotification/ApiNotification";
 
 interface Stats {
@@ -116,10 +116,10 @@ export function AdminStats() {
           <small className={styles.muted}>Vásárlói visszajelzések</small>
         </div>
       </div>
-      <div style={{ marginTop: 18 }} className={styles.panel}>
-        <h2>Tárolási válasz</h2>
+      <Section as="div" level={2} style={{ marginTop: 18 }} className={styles.panel}>
+        <Heading>Tárolási válasz</Heading>
         <pre className={styles.jsonView}>{JSON.stringify(raw, null, 2)}</pre>
-      </div>
+      </Section>
     </>
   );
 }

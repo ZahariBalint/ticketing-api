@@ -3,7 +3,7 @@ import styles from "./AdminApplicationReview.module.scss";
 
 import { useCallback, useEffect, useState } from "react";
 import { responseError, useApi } from "@/app/providers";
-import { Button, InlineLoading } from "@carbon/react";
+import { Button, Heading, InlineLoading, Section, Stack } from "@carbon/react";
 import { ApiNotification } from "@/components/ApiNotification/ApiNotification";
 import { StatusTag } from "@/components/StatusTag/StatusTag";
 
@@ -89,25 +89,25 @@ export function AdminApplicationReview() {
     );
 
   return (
-    <div style={{ display: "grid", gap: 14 }}>
+    <Stack gap="14px">
       {error && <ApiNotification kind="error" title="A módosítás nem sikerült" message={error} />}
       {applications.map((application) => (
-        <article className={styles.panel} key={application.id}>
-          <div className={styles.sectionHead}>
+        <Section as="article" className={styles.panel} key={application.id} level={2}>
+          <Stack className={styles.sectionHead} orientation="horizontal" gap={5}>
             <div>
               <span className={styles.eyebrow}>{application.eventTitle}</span>
-              <h2 style={{ marginTop: 8, marginBottom: 5 }}>{application.stageName}</h2>
+              <Heading style={{ marginTop: 8, marginBottom: 5 }}>{application.stageName}</Heading>
               <p>
                 {application.genre} · {application.performerEmail}
               </p>
             </div>
             <StatusTag status={application.status} />
-          </div>
-          <div className={styles.reservationLine}>
+          </Stack>
+          <Stack className={styles.reservationLine} orientation="horizontal" gap={5}>
             <span className={styles.muted}>Igényelt tiszteletdíj</span>
             <strong>{Number(application.requestedFee).toLocaleString("hu-HU")} Ft</strong>
-          </div>
-          <div className={styles.reservationLine}>
+          </Stack>
+          <Stack className={styles.reservationLine} orientation="horizontal" gap={5}>
             <span className={styles.muted}>Technikai rider</span>
             <div>
               {Object.entries(application.technicalRider || {})
@@ -119,9 +119,14 @@ export function AdminApplicationReview() {
                   </div>
                 ))}
             </div>
-          </div>
+          </Stack>
           {application.status === "PENDING" && (
-            <div className={styles.inlineActions} style={{ marginTop: 17 }}>
+            <Stack
+              className={styles.inlineActions}
+              orientation="horizontal"
+              gap={3}
+              style={{ marginTop: 17 }}
+            >
               <Button
                 size="sm"
                 onClick={() => decide(application.id, "APPROVED")}
@@ -137,10 +142,10 @@ export function AdminApplicationReview() {
               >
                 Elutasítás
               </Button>
-            </div>
+            </Stack>
           )}
-        </article>
+        </Section>
       ))}
-    </div>
+    </Stack>
   );
 }

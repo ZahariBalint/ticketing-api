@@ -3,7 +3,7 @@ import styles from "./NewEventForm.module.scss";
 import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { responseError, useApi } from "@/app/providers";
-import { Button, InlineNotification, Select, SelectItem, TextInput } from "@carbon/react";
+import { Button, InlineNotification, Select, SelectItem, Stack, TextInput } from "@carbon/react";
 import {
   TicketTypesEditor,
   type TicketTypeDraft,
@@ -53,57 +53,59 @@ export function NewEventForm() {
   }
 
   return (
-    <form className={`${styles.panel} ${styles.form}`} onSubmit={submit}>
-      <div className={styles.formGrid}>
-        <TextInput
-          id="title"
-          name="title"
-          labelText="Esemény címe"
-          required
-          minLength={2}
-          maxLength={200}
-        />
-        <TextInput
-          id="location"
-          name="location"
-          labelText="Helyszín"
-          required
-          minLength={2}
-          maxLength={255}
-        />
-        <TextInput
-          id="startTime"
-          name="startTime"
-          labelText="Kezdés"
-          type="datetime-local"
-          required
-        />
-        <TextInput
-          id="endTime"
-          name="endTime"
-          labelText="Befejezés"
-          type="datetime-local"
-          required
-        />
-        <Select id="status" name="status" labelText="Állapot" defaultValue="DRAFT">
-          <SelectItem value="DRAFT" text="Piszkozat" />
-          <SelectItem value="PUBLISHED" text="Közzétéve" />
-        </Select>
-        <TextInput id="description" name="description" labelText="Leírás" maxLength={10000} />
-      </div>
-      <TicketTypesEditor ticketTypes={ticketTypes} onChange={setTicketTypes} />
-      {error && (
-        <InlineNotification
-          kind="error"
-          lowContrast
-          hideCloseButton
-          title="Nem sikerült létrehozni az eseményt"
-          subtitle={error}
-        />
-      )}
-      <Button type="submit" disabled={busy || !ready}>
-        {busy ? "Mentés…" : "Esemény létrehozása"}
-      </Button>
+    <form className={styles.panel} onSubmit={submit}>
+      <Stack gap={6}>
+        <div className={styles.formGrid}>
+          <TextInput
+            id="title"
+            name="title"
+            labelText="Esemény címe"
+            required
+            minLength={2}
+            maxLength={200}
+          />
+          <TextInput
+            id="location"
+            name="location"
+            labelText="Helyszín"
+            required
+            minLength={2}
+            maxLength={255}
+          />
+          <TextInput
+            id="startTime"
+            name="startTime"
+            labelText="Kezdés"
+            type="datetime-local"
+            required
+          />
+          <TextInput
+            id="endTime"
+            name="endTime"
+            labelText="Befejezés"
+            type="datetime-local"
+            required
+          />
+          <Select id="status" name="status" labelText="Állapot" defaultValue="DRAFT">
+            <SelectItem value="DRAFT" text="Piszkozat" />
+            <SelectItem value="PUBLISHED" text="Közzétéve" />
+          </Select>
+          <TextInput id="description" name="description" labelText="Leírás" maxLength={10000} />
+        </div>
+        <TicketTypesEditor ticketTypes={ticketTypes} onChange={setTicketTypes} />
+        {error && (
+          <InlineNotification
+            kind="error"
+            lowContrast
+            hideCloseButton
+            title="Nem sikerült létrehozni az eseményt"
+            subtitle={error}
+          />
+        )}
+        <Button type="submit" disabled={busy || !ready}>
+          {busy ? "Mentés…" : "Esemény létrehozása"}
+        </Button>
+      </Stack>
     </form>
   );
 }

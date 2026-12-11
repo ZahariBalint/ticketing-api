@@ -10,9 +10,7 @@
 }
 
 .footerInner {
-  display: flex;
   justify-content: space-between;
-  gap: layout.$spacing-06;
 }
 
 @include breakpoint.breakpoint-down("md") {

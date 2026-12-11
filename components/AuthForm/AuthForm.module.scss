@@ -33,10 +33,6 @@
   font-size: var(--cds-body-01-font-size);
   line-height: var(--cds-body-02-line-height);
 }
-.form {
-  display: grid;
-  gap: layout.$spacing-06;
-}
 .notice {
   margin: layout.$spacing-05 0;
   color: theme.get("text-secondary");

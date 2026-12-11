@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.4.4
+
+- Reworked event detail layout with Carbon Grid and restricted the HATEOAS inspector to admins.
+- Mirrored HAL links into HTTP Link headers and exposed them through CORS.
+
 ## 1.4.3
 
 - Added public event caching, cache metrics, query indexes, and Location headers for resource changes.

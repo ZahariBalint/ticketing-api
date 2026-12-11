@@ -13,11 +13,10 @@
 }
 
 .nav {
-  display: flex;
+  --nav-gap: #{layout.$spacing-06};
   min-height: layout.$layout-05;
   align-items: center;
   justify-content: space-between;
-  gap: layout.$spacing-06;
 }
 
 .brand {
@@ -40,15 +39,16 @@
   font-weight: 600;
 }
 
-.navLinks,
-.navUser {
+.navLinks {
   @include type.type-style("body-compact-01");
-  display: flex;
+}
+
+.navUser {
   align-items: center;
-  gap: layout.$spacing-06;
 }
 
 .navLinks {
+  --nav-link-gap: #{layout.$spacing-06};
   margin-left: auto;
   color: theme.get("text-secondary");
 }
@@ -58,7 +58,6 @@
 }
 
 .navUser {
-  gap: layout.$spacing-04;
   color: theme.get("text-secondary");
 }
 
@@ -79,11 +78,11 @@
 
 @include breakpoint.breakpoint-down("md") {
   .nav {
-    gap: layout.$spacing-03;
+    --nav-gap: #{layout.$spacing-03};
   }
 
   .navLinks {
-    gap: 11px;
+    --nav-link-gap: 11px;
     font-size: var(--cds-label-01-font-size);
   }
 

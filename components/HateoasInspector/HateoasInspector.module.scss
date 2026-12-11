@@ -15,10 +15,8 @@
   color: theme.get("text-secondary");
 }
 .inlineActions {
-  display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: layout.$spacing-03;
 }
 .jsonView {
   overflow-x: auto;

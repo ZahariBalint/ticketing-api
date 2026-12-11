@@ -1,5 +1,29 @@
 import { createHash } from "node:crypto";
+import type { HalLinks } from "@/lib/types";
 import { ApiError, problem } from "@/lib/utils/rfc9457Builder";
+
+function getLinkHeader(body: unknown): string | undefined {
+  if (typeof body !== "object" || body === null || !("_links" in body)) return;
+  const links = body._links;
+  if (typeof links !== "object" || links === null || Array.isArray(links)) return;
+
+  const headerLinks: string[] = [];
+  for (const [relation, value] of Object.entries(links as HalLinks)) {
+    const relationLinks = Array.isArray(value) ? value : [value];
+    for (const link of relationLinks) {
+      if (!link || typeof link.href !== "string" || /[\u0000-\u0020<>]/.test(link.href)) continue;
+      const method = link.method || "GET";
+      headerLinks.push(
+        `<${link.href}>; rel="${quoteLinkParameter(relation)}"; method="${quoteLinkParameter(method)}"`,
+      );
+    }
+  }
+  return headerLinks.length ? headerLinks.join(", ") : undefined;
+}
+
+function quoteLinkParameter(value: string) {
+  return value.replace(/\\/g, "\\\\").replace(/"/g, '\\"');
+}
 
 export function apiResponse(
   request: Request,
@@ -12,6 +36,8 @@ export function apiResponse(
   if (!responseHeaders.has("Cache-Control")) {
     responseHeaders.set("Cache-Control", "no-store");
   }
+  const linkHeader = getLinkHeader(body);
+  if (linkHeader && !responseHeaders.has("Link")) responseHeaders.set("Link", linkHeader);
   responseHeaders.set("X-Data-Source", source);
   responseHeaders.set(
     "X-Response-Time-Ms",
@@ -86,6 +112,8 @@ export function etagResponse(
       Math.max(0, Date.now() - Number(request.headers.get("x-request-start") || Date.now())),
     ),
   });
+  const linkHeader = getLinkHeader(body);
+  if (linkHeader) headers.set("Link", linkHeader);
   const validators = request.headers
     .get("if-none-match")
     ?.split(/\s*,\s*/)

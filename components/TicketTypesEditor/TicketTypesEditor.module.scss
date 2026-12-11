@@ -2,16 +2,9 @@
 @use "@carbon/themes" as theme;
 @use "@carbon/grid/scss/breakpoint" as breakpoint;
 
-.section {
-  display: grid;
-  gap: layout.$spacing-05;
-}
-
 .heading {
-  display: flex;
   align-items: flex-start;
   justify-content: space-between;
-  gap: layout.$spacing-05;
 }
 
 .heading h2 {
@@ -23,11 +16,6 @@
 .heading p {
   margin: 0;
   color: theme.get("text-secondary");
-}
-
-.list {
-  display: grid;
-  gap: layout.$spacing-05;
 }
 
 .ticket {

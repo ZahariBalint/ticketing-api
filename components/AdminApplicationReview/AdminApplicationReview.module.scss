@@ -7,10 +7,8 @@
   box-shadow: var(--surface-shadow);
 }
 .sectionHead {
-  display: flex;
   align-items: end;
   justify-content: space-between;
-  gap: layout.$spacing-05;
   margin-bottom: 25px;
 }
 .eyebrow {
@@ -21,10 +19,8 @@
   text-transform: uppercase;
 }
 .reservationLine {
-  display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: layout.$spacing-05;
   padding: layout.$spacing-04 0;
   border-top: 1px solid theme.get("border-subtle-01");
 }
@@ -32,10 +28,8 @@
   color: theme.get("text-secondary");
 }
 .inlineActions {
-  display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: layout.$spacing-03;
 }
 .empty {
   padding: layout.$spacing-09 layout.$spacing-05;

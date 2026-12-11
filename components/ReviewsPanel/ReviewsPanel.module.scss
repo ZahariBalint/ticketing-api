@@ -17,16 +17,10 @@
   color: theme.get("text-secondary");
 }
 .applicationRow {
-  display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: layout.$spacing-05;
   padding: layout.$spacing-04 0;
   border-top: 1px solid theme.get("border-subtle-01");
-}
-.form {
-  display: grid;
-  gap: layout.$spacing-06;
 }
 .formGrid {
   display: grid;

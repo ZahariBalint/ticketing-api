@@ -1,5 +1,6 @@
 import { auth } from "@/auth";
 import { redirect } from "next/navigation";
+import { Heading } from "@carbon/react";
 import { AdminApplicationReview } from "@/components/AdminApplicationReview/AdminApplicationReview";
 
 export default async function AdminApplicationsPage() {
@@ -10,7 +11,7 @@ export default async function AdminApplicationsPage() {
     <div className="shell page">
       <div className="page-title">
         <span className="eyebrow">Admin · előadók</span>
-        <h1>Jelentkezések</h1>
+        <Heading>Jelentkezések</Heading>
         <p>Nézd át az előadói jelentkezéseket és a technikai ridereket.</p>
       </div>
       <AdminApplicationReview />

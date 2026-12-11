@@ -1,5 +1,5 @@
 import { ArrowRight, Location } from "@carbon/icons-react";
-import { ClickableTile, Tag } from "@carbon/react";
+import { ClickableTile, Heading, Section, Stack, Tag } from "@carbon/react";
 import Image from "next/image";
 import styles from "./EventCard.module.scss";
 
@@ -20,7 +20,7 @@ export function EventCard({ event }: { event: EventCardData }) {
   const firstPrice = event.ticketTypes?.[0]?.price;
   const date = new Date(event.startTime);
   return (
-    <article className={styles.eventCard}>
+    <Section as="article" className={styles.eventCard} level={3}>
       <ClickableTile className={styles.eventTile} href={`/events/${event.id}`}>
         <div className={styles.eventArt}>
           {event.imageUrl && (
@@ -43,19 +43,19 @@ export function EventCard({ event }: { event: EventCardData }) {
           </Tag>
         </div>
         <div className={styles.eventCardBody}>
-          <h3>{event.title}</h3>
-          <div className={styles.eventMeta}>
+          <Heading>{event.title}</Heading>
+          <Stack className={styles.eventMeta} orientation="horizontal" gap={2}>
             <Location size={16} />
             {event.location}
-          </div>
-          <div className={styles.cardFoot}>
+          </Stack>
+          <Stack className={styles.cardFoot} orientation="horizontal" gap={4}>
             <span className={styles.price}>
               {firstPrice === undefined
                 ? "Jegyek hamarosan"
                 : `Jegyek ${Number(firstPrice).toLocaleString("hu-HU")} Ft-tól`}
             </span>
             <ArrowRight size={16} />
-          </div>
+          </Stack>
         </div>
       </ClickableTile>
       {event.imageAuthor && event.imageAuthorUrl && event.imagePageUrl && (
@@ -70,6 +70,6 @@ export function EventCard({ event }: { event: EventCardData }) {
           </a>
         </p>
       )}
-    </article>
+    </Section>
   );
 }

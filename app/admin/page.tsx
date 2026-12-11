@@ -1,5 +1,6 @@
 import { auth } from "@/auth";
 import { redirect } from "next/navigation";
+import { Heading, Stack } from "@carbon/react";
 import { AdminStats } from "@/components/AdminStats/AdminStats";
 import { CarbonLinkButton } from "@/components/CarbonLinkButton/CarbonLinkButton";
 import { AdminEventEditor } from "@/components/AdminEventEditor/AdminEventEditor";
@@ -12,15 +13,15 @@ export default async function AdminPage() {
     <div className="shell page">
       <div className="page-title">
         <span className="eyebrow">Rendszeradminisztráció</span>
-        <h1>Áttekintés</h1>
+        <Heading>Áttekintés</Heading>
         <p>Tárolási diagnosztika és az események, előadói jelentkezések kezelése.</p>
-        <div className="inline-actions">
+        <Stack className="inline-actions" orientation="horizontal" gap={3}>
           <CarbonLinkButton href="/admin/events/new">+ Új esemény</CarbonLinkButton>
           <CarbonLinkButton href="/admin/applications" kind="tertiary">
             Jelentkezések kezelése
           </CarbonLinkButton>
           <AdminEventEditor />
-        </div>
+        </Stack>
       </div>
       <AdminStats />
     </div>

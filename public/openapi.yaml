@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Ticketing REST API
-  version: 1.4.3
+  version: 1.4.4
   description: |
     Stateless ticketing API using HAL JSON, JWT Bearer authentication, and RFC 9457 Problem Details.
     Follow the HAL links from the API root to discover resources and available actions.
