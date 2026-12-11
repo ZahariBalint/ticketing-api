@@ -70,6 +70,7 @@ CREATE TABLE IF NOT EXISTS payments (
 
 CREATE INDEX IF NOT EXISTS idx_users_role ON users(role);
 CREATE INDEX IF NOT EXISTS idx_events_status_time ON events(status, start_time);
+CREATE INDEX IF NOT EXISTS idx_events_start_time ON events(start_time);
 CREATE INDEX IF NOT EXISTS idx_applications_event_status ON event_applications(event_id, status);
 CREATE INDEX IF NOT EXISTS idx_applications_performer ON event_applications(performer_id);
 CREATE INDEX IF NOT EXISTS idx_ticket_types_event ON ticket_types(event_id);

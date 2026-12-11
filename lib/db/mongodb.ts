@@ -58,4 +58,9 @@ async function ensureMongoCollections(db: Db): Promise<void> {
       },
     });
   }
+
+  await Promise.all([
+    db.collection("reviews").createIndex({ eventId: 1, userId: 1 }, { unique: true }),
+    db.collection("reviews").createIndex({ eventId: 1, createdAt: -1 }),
+  ]);
 }

@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.4.3
+
+- Added public event caching, cache metrics, query indexes, and Location headers for resource changes.
+- Removed the local Caddy proxy and exposed the Next.js app directly over HTTP/1.1.
+
 ## 1.4.2
 
 - Allowed approved performers to review completed events they performed at.

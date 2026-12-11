@@ -3,6 +3,7 @@ import { apiProblem, apiResponse } from "@/lib/api";
 import { getRequestUser } from "@/lib/auth-utils";
 import { getRedis } from "@/lib/db/redis";
 import { acquireTicketLock, transaction } from "@/lib/db/postgres";
+import { invalidatePublicEventCache } from "@/lib/cache/public-events";
 import { ApiError } from "@/lib/utils/rfc9457Builder";
 import { hal } from "@/lib/utils/halBuilder";
 
@@ -39,6 +40,7 @@ async function findReservation(request: Request, id: string) {
     }
 
     const reservation = result.rows[0];
+    let expiredOnRead = false;
     if (reservation.status === "PENDING" && new Date(reservation.expiresAt) <= new Date()) {
       const expired = await client.query(
         `UPDATE reservations SET status = 'EXPIRED'
@@ -54,8 +56,10 @@ async function findReservation(request: Request, id: string) {
         );
         reservation.status = "EXPIRED";
         reservation.availableQuantity = stock.rows[0].available_quantity;
+        expiredOnRead = true;
       }
     }
+    reservation.expiredOnRead = expiredOnRead;
     return reservation;
   });
 }
@@ -71,7 +75,9 @@ export async function GET(request: Request, context: RouteContext) {
         `ticket:count:${reservation.ticketTypeId}`,
         String(reservation.availableQuantity),
       );
+      await invalidatePublicEventCache(reservation.eventId);
     }
+    const { expiredOnRead, ...reservationBody } = reservation;
     const secondsRemaining =
       reservation.status === "PENDING"
         ? Math.max(0, Math.ceil((new Date(reservation.expiresAt).getTime() - Date.now()) / 1000))
@@ -79,7 +85,7 @@ export async function GET(request: Request, context: RouteContext) {
     return apiResponse(
       request,
       hal(
-        { ...reservation, lockToken: undefined, secondsRemaining },
+        { ...reservationBody, lockToken: undefined, secondsRemaining },
         {
           self: { href: `/api/v1/reservations/${id}` },
           ...(reservation.status === "PENDING"
@@ -96,6 +102,7 @@ export async function GET(request: Request, context: RouteContext) {
       200,
       "postgres+redis",
       {
+        ...(expiredOnRead ? { Location: `/api/v1/reservations/${id}` } : {}),
         "Content-Type": "application/hal+json; charset=utf-8",
         "Cache-Control": "private, no-store",
       },
@@ -113,7 +120,9 @@ export async function DELETE(request: Request, context: RouteContext) {
     const user = await getRequestUser(request);
     const result = await transaction(async (client) => {
       const reference = await client.query(
-        'SELECT ticket_type_id AS "ticketTypeId" FROM reservations WHERE id = $1',
+        `SELECT r.ticket_type_id AS "ticketTypeId", t.event_id AS "eventId"
+         FROM reservations r JOIN ticket_types t ON t.id = r.ticket_type_id
+         WHERE r.id = $1`,
         [id],
       );
       if (!reference.rowCount)
@@ -149,10 +158,12 @@ export async function DELETE(request: Request, context: RouteContext) {
       );
       return {
         reservation: current,
+        eventId: reference.rows[0].eventId,
         availableQuantity: stock.rows[0].available_quantity,
         cancelled: cancelled.rows[0],
       };
     });
+    await invalidatePublicEventCache(result.eventId);
     await getRedis().set(
       `ticket:count:${result.reservation.ticketTypeId}`,
       String(result.availableQuantity),
@@ -171,6 +182,7 @@ export async function DELETE(request: Request, context: RouteContext) {
       200,
       "postgres+redis",
       {
+        Location: `/api/v1/reservations/${id}`,
         "Content-Type": "application/hal+json; charset=utf-8",
       },
     );

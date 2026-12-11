@@ -54,7 +54,10 @@ export async function PATCH(request: Request, context: RouteContext) {
       }),
       200,
       "postgres",
-      { "Content-Type": "application/hal+json; charset=utf-8" },
+      {
+        Location: `/api/v1/admin/applications/${id}`,
+        "Content-Type": "application/hal+json; charset=utf-8",
+      },
     );
   } catch (error) {
     return apiProblem(request, error);

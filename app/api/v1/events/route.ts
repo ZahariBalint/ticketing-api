@@ -7,6 +7,12 @@ import { getOptionalRequestUser, requireRole } from "@/lib/auth-utils";
 import { ApiError } from "@/lib/utils/rfc9457Builder";
 import { hal } from "@/lib/utils/halBuilder";
 import { findUnsplashEventImage } from "@/lib/unsplash";
+import {
+  PUBLIC_EVENT_LIST_CACHE_KEY,
+  invalidatePublicEventCache,
+  readPublicEventCache,
+  writePublicEventCache,
+} from "@/lib/cache/public-events";
 
 const ticketSchema = z.object({
   name: z.string().trim().min(1).max(50),
@@ -28,6 +34,17 @@ export async function GET(request: Request) {
   try {
     const user = await getOptionalRequestUser(request);
     const showAll = user?.role === "ROLE_ADMIN";
+    let cacheStatus: "HIT" | "MISS" | "BYPASS" = "BYPASS";
+    if (!user) {
+      const cached = await readPublicEventCache<unknown>(PUBLIC_EVENT_LIST_CACHE_KEY);
+      cacheStatus = cached.status;
+      if (cached.value !== null) {
+        const response = etagResponse(request, cached.value, "redis-cache");
+        response.headers.set("X-Cache", cached.status);
+        return response;
+      }
+    }
+
     const result = await query(
       `SELECT e.id, e.title, e.location, e.image_id AS "imageId",
               e.image_url AS "imageUrl", e.image_alt AS "imageAlt",
@@ -61,8 +78,13 @@ export async function GET(request: Request) {
         collection: { href: "/api/v1/events" },
       },
     );
+    if (!user) await writePublicEventCache(PUBLIC_EVENT_LIST_CACHE_KEY, body);
     const response = etagResponse(request, body, "postgres", "public, max-age=0, must-revalidate");
-    if (user) response.headers.set("Cache-Control", "private, no-store");
+    if (user) {
+      response.headers.set("Cache-Control", "private, no-store");
+    } else {
+      response.headers.set("X-Cache", cacheStatus);
+    }
     return response;
   } catch (error) {
     return apiProblem(request, error);
@@ -152,6 +174,7 @@ export async function POST(request: Request) {
       }
       throw error;
     }
+    await invalidatePublicEventCache(event.id);
     return apiResponse(
       request,
       hal(event, {

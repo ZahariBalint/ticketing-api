@@ -137,7 +137,10 @@ export async function PATCH(request: Request, context: RouteContext) {
       },
       200,
       "postgres+mongo",
-      { "Content-Type": "application/hal+json; charset=utf-8" },
+      {
+        Location: `/api/v1/events/${eventId}/applications/${applicationId}`,
+        "Content-Type": "application/hal+json; charset=utf-8",
+      },
     );
   } catch (error) {
     if (riderUpdated) {
@@ -214,7 +217,12 @@ export async function DELETE(request: Request, context: RouteContext) {
         [applicationId, eventId],
       );
     });
-    return emptyResponse(request, 204, {}, "postgres+mongo");
+    return emptyResponse(
+      request,
+      204,
+      { Location: `/api/v1/events/${eventId}/applications/${applicationId}` },
+      "postgres+mongo",
+    );
   } catch (error) {
     if (riderRemoved && previousRider !== undefined) {
       try {

@@ -4,6 +4,7 @@ import { apiProblem, apiResponse, parseJson } from "@/lib/api";
 import { requireRole } from "@/lib/auth-utils";
 import { getRedis, releaseLock } from "@/lib/db/redis";
 import { acquireTicketLock, transaction } from "@/lib/db/postgres";
+import { invalidatePublicEventCache } from "@/lib/cache/public-events";
 import { ApiError } from "@/lib/utils/rfc9457Builder";
 import { hal } from "@/lib/utils/halBuilder";
 
@@ -46,10 +47,11 @@ export async function POST(request: Request) {
       );
     }
 
-    const reservation = await transaction(async (client) => {
+    const result = await transaction(async (client) => {
       await acquireTicketLock(client, parsed.data.ticketTypeId);
       const ticket = await client.query(
-        `SELECT t.id, t.price, t.available_quantity AS "availableQuantity", e.status AS "eventStatus"
+        `SELECT t.id, t.price, t.available_quantity AS "availableQuantity",
+                e.id AS "eventId", e.status AS "eventStatus"
          FROM ticket_types t JOIN events e ON e.id = t.event_id
          WHERE t.id = $1 FOR UPDATE`,
         [parsed.data.ticketTypeId],
@@ -87,24 +89,28 @@ export async function POST(request: Request) {
         `ticket:count:${parsed.data.ticketTypeId}`,
         String(stock.rows[0].available_quantity),
       );
-      return created.rows[0];
+      return { reservation: created.rows[0], eventId: ticket.rows[0].eventId };
     });
 
+    await invalidatePublicEventCache(result.eventId);
     keepUserLock = true;
     return apiResponse(
       request,
       hal(
-        { ...reservation, secondsRemaining: 600 },
+        { ...result.reservation, secondsRemaining: 600 },
         {
-          self: { href: `/api/v1/reservations/${reservation.id}` },
-          payment: { href: `/api/v1/reservations/${reservation.id}/payment`, method: "POST" },
-          cancel: { href: `/api/v1/reservations/${reservation.id}`, method: "DELETE" },
+          self: { href: `/api/v1/reservations/${result.reservation.id}` },
+          payment: {
+            href: `/api/v1/reservations/${result.reservation.id}/payment`,
+            method: "POST",
+          },
+          cancel: { href: `/api/v1/reservations/${result.reservation.id}`, method: "DELETE" },
         },
       ),
       201,
       "postgres+redis",
       {
-        Location: `/api/v1/reservations/${reservation.id}`,
+        Location: `/api/v1/reservations/${result.reservation.id}`,
         "Content-Type": "application/hal+json; charset=utf-8",
       },
     );

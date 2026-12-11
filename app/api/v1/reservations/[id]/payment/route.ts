@@ -4,6 +4,7 @@ import { apiProblem, apiResponse, parseJson } from "@/lib/api";
 import { getRequestUser } from "@/lib/auth-utils";
 import { getRedis } from "@/lib/db/redis";
 import { acquireTicketLock, transaction } from "@/lib/db/postgres";
+import { invalidatePublicEventCache } from "@/lib/cache/public-events";
 import { ApiError } from "@/lib/utils/rfc9457Builder";
 import { hal } from "@/lib/utils/halBuilder";
 
@@ -27,7 +28,9 @@ export async function POST(request: Request, context: RouteContext) {
 
     const outcome = await transaction(async (client) => {
       const reference = await client.query(
-        'SELECT ticket_type_id AS "ticketTypeId" FROM reservations WHERE id = $1',
+        `SELECT r.ticket_type_id AS "ticketTypeId", t.event_id AS "eventId"
+         FROM reservations r JOIN ticket_types t ON t.id = r.ticket_type_id
+         WHERE r.id = $1`,
         [id],
       );
       if (!reference.rowCount)
@@ -53,7 +56,12 @@ export async function POST(request: Request, context: RouteContext) {
            WHERE id = $1 RETURNING available_quantity`,
           [reservation.ticketTypeId, reservation.quantity],
         );
-        return { expired: true, reservation, availableQuantity: stock.rows[0].available_quantity };
+        return {
+          expired: true,
+          reservation,
+          eventId: reference.rows[0].eventId,
+          availableQuantity: stock.rows[0].available_quantity,
+        };
       }
       const transactionReference = `DEMO-${randomUUID()}`;
       const payment = await client.query(
@@ -64,7 +72,12 @@ export async function POST(request: Request, context: RouteContext) {
         [id, transactionReference, parsed.data.paymentMethod, reservation.totalPrice],
       );
       await client.query("UPDATE reservations SET status = 'CONFIRMED' WHERE id = $1", [id]);
-      return { expired: false, reservation, payment: payment.rows[0] };
+      return {
+        expired: false,
+        reservation,
+        eventId: reference.rows[0].eventId,
+        payment: payment.rows[0],
+      };
     });
 
     const redis = getRedis();
@@ -73,11 +86,13 @@ export async function POST(request: Request, context: RouteContext) {
         `ticket:count:${outcome.reservation.ticketTypeId}`,
         String(outcome.availableQuantity),
       );
-      throw new ApiError(
-        410,
-        "Reservation expired",
-        "The 10-minute reservation window has expired.",
+      await invalidatePublicEventCache(outcome.eventId);
+      const response = apiProblem(
+        request,
+        new ApiError(410, "Reservation expired", "The 10-minute reservation window has expired."),
       );
+      response.headers.set("Location", `/api/v1/reservations/${id}`);
+      return response;
     }
     const lockKey = `lock:reservation:${user.id}:${outcome.reservation.ticketTypeId}`;
     await redis.eval(
@@ -102,7 +117,11 @@ export async function POST(request: Request, context: RouteContext) {
       ),
       201,
       "postgres+redis",
-      { "Content-Type": "application/hal+json; charset=utf-8", "Cache-Control": "no-store" },
+      {
+        Location: `/api/v1/reservations/${id}/payment`,
+        "Content-Type": "application/hal+json; charset=utf-8",
+        "Cache-Control": "no-store",
+      },
     );
   } catch (error) {
     return apiProblem(request, error);

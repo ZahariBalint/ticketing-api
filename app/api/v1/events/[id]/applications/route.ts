@@ -82,7 +82,7 @@ export async function POST(request: Request, context: RouteContext) {
       201,
       "postgres+mongo",
       {
-        Location: "/api/v1/performers/me/applications",
+        Location: `/api/v1/events/${id}/applications/${application.id}`,
         "Content-Type": "application/hal+json; charset=utf-8",
       },
     );

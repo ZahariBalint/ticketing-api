@@ -129,7 +129,7 @@ function applyHeaders(
     );
     response.headers.set(
       "Access-Control-Expose-Headers",
-      "ETag, Location, X-Data-Source, X-Response-Time-Ms",
+      "ETag, Location, X-Cache, X-Data-Source, X-Response-Time-Ms",
     );
     response.headers.set("Access-Control-Max-Age", "600");
     if (origin && isAllowedOrigin) {

@@ -97,34 +97,19 @@ services:
       REDIS_URL: redis://redis:6379
       AUTH_SECRET: ${AUTH_SECRET:-local-development-only-auth-secret-change-before-deploy}
       JWT_SECRET: ${JWT_SECRET:-local-development-only-jwt-secret-change-before-deploy}
-      AUTH_URL: "${AUTH_URL:-https://localhost:8443}"
+      AUTH_URL: "${AUTH_URL:-http://localhost:3000}"
       AUTH_TRUST_HOST: "true"
       UNSPLASH_ACCESS_KEY: ${UNSPLASH_ACCESS_KEY:-}
-      CORS_ORIGIN: "${CORS_ORIGIN:-https://localhost:8443}"
+      CORS_ORIGIN: "${CORS_ORIGIN:-http://localhost:3000}"
       NODE_ENV: production
     volumes:
       - next_image_cache:/app/.next/cache/images
-    expose:
-      - "3000"
-    restart: unless-stopped
-
-  caddy:
-    image: caddy:2-alpine
-    depends_on:
-      app:
-        condition: service_started
     ports:
-      - "127.0.0.1:8443:8443"
-    volumes:
-      - ./Caddyfile:/etc/caddy/Caddyfile:ro
-      - caddy_data:/data
-      - caddy_config:/config
+      - "127.0.0.1:3000:3000"
     restart: unless-stopped
 
 volumes:
   postgres_data:
   mongo_data:
   redis_data:
-  caddy_data:
-  caddy_config:
   next_image_cache:

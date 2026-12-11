@@ -1,15 +1,14 @@
 openapi: 3.1.0
 info:
   title: Ticketing REST API
-  version: 1.4.1
+  version: 1.4.3
   description: |
     Stateless ticketing API using HAL JSON, JWT Bearer authentication, and RFC 9457 Problem Details.
     Follow the HAL links from the API root to discover resources and available actions.
+    The local Compose endpoint uses plain HTTP/1.1.
 servers:
-  - url: https://localhost:8443/api/v1
-    description: Local Caddy TLS and HTTP/2 endpoint
   - url: http://localhost:3000/api/v1
-    description: Local Next.js development endpoint
+    description: Local Docker and Next.js HTTP/1.1 endpoint
 security:
   - bearerAuth: []
 paths:
@@ -184,6 +183,8 @@ paths:
               schema: { type: string }
             Cache-Control:
               schema: { type: string }
+            X-Cache:
+              schema: { type: string, enum: [HIT, MISS, BYPASS] }
           content:
             application/hal+json:
               schema:
@@ -195,6 +196,8 @@ paths:
               schema: { type: string }
             Cache-Control:
               schema: { type: string }
+            X-Cache:
+              schema: { type: string, enum: [HIT, MISS, BYPASS] }
         "401":
           $ref: "#/components/responses/Problem"
         default:
@@ -213,8 +216,13 @@ paths:
               schema: { type: string }
             Cache-Control:
               schema: { type: string }
+            X-Cache:
+              schema: { type: string, enum: [HIT, MISS, BYPASS] }
         "304":
           description: The event collection has not changed
+          headers:
+            X-Cache:
+              schema: { type: string, enum: [HIT, MISS, BYPASS] }
         default:
           $ref: "#/components/responses/Problem"
     post:
@@ -268,6 +276,8 @@ paths:
               schema: { type: string }
             Cache-Control:
               schema: { type: string }
+            X-Cache:
+              schema: { type: string, enum: [HIT, MISS, BYPASS] }
           content:
             application/hal+json:
               schema:
@@ -279,6 +289,8 @@ paths:
               schema: { type: string }
             Cache-Control:
               schema: { type: string }
+            X-Cache:
+              schema: { type: string, enum: [HIT, MISS, BYPASS] }
         "400":
           $ref: "#/components/responses/Problem"
         "404":
@@ -301,8 +313,13 @@ paths:
               schema: { type: string }
             Cache-Control:
               schema: { type: string }
+            X-Cache:
+              schema: { type: string, enum: [HIT, MISS, BYPASS] }
         "304":
           description: The event has not changed
+          headers:
+            X-Cache:
+              schema: { type: string, enum: [HIT, MISS, BYPASS] }
         default:
           $ref: "#/components/responses/Problem"
     put:
@@ -319,6 +336,9 @@ paths:
       responses:
         "200":
           description: Event fields replaced
+          headers:
+            Location:
+              $ref: "#/components/headers/ResourceLocation"
           content:
             application/hal+json:
               schema:
@@ -348,6 +368,9 @@ paths:
       responses:
         "200":
           description: Event updated
+          headers:
+            Location:
+              $ref: "#/components/headers/ResourceLocation"
           content:
             application/hal+json:
               schema:
@@ -375,6 +398,9 @@ paths:
       responses:
         "204":
           description: Event deleted
+          headers:
+            Location:
+              $ref: "#/components/headers/ResourceLocation"
         "401":
           $ref: "#/components/responses/Problem"
         "403":
@@ -443,6 +469,9 @@ paths:
       responses:
         "200":
           description: Application updated
+          headers:
+            Location:
+              $ref: "#/components/headers/ResourceLocation"
           content:
             application/hal+json:
               schema:
@@ -470,6 +499,9 @@ paths:
       responses:
         "204":
           description: Application deleted
+          headers:
+            Location:
+              $ref: "#/components/headers/ResourceLocation"
         "401":
           $ref: "#/components/responses/Problem"
         "403":
@@ -639,6 +671,9 @@ paths:
       responses:
         "200":
           description: Application reviewed
+          headers:
+            Location:
+              $ref: "#/components/headers/ResourceLocation"
           content:
             application/hal+json:
               schema:
@@ -745,6 +780,8 @@ paths:
           headers:
             Cache-Control:
               schema: { type: string, example: private, no-store }
+            Location:
+              $ref: "#/components/headers/ResourceLocation"
           content:
             application/hal+json:
               schema:
@@ -774,6 +811,9 @@ paths:
       responses:
         "200":
           description: Reservation marked as cancelled
+          headers:
+            Location:
+              $ref: "#/components/headers/ResourceLocation"
           content:
             application/hal+json:
               schema:
@@ -806,6 +846,9 @@ paths:
       responses:
         "201":
           description: Reservation confirmed with a ticket link
+          headers:
+            Location:
+              $ref: "#/components/headers/ResourceLocation"
           content:
             application/hal+json:
               schema:
@@ -821,7 +864,14 @@ paths:
         "409":
           $ref: "#/components/responses/Problem"
         "410":
-          $ref: "#/components/responses/Problem"
+          description: Reservation expired; inventory was released
+          headers:
+            Location:
+              $ref: "#/components/headers/ResourceLocation"
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
         "422":
           $ref: "#/components/responses/Problem"
         default:
@@ -876,6 +926,12 @@ components:
       type: http
       scheme: bearer
       bearerFormat: JWT
+  headers:
+    ResourceLocation:
+      description: URI of the created or modified resource.
+      schema:
+        type: string
+        format: uri-reference
   parameters:
     Id:
       name: id
@@ -918,7 +974,11 @@ components:
               Access-Control-Allow-Headers:
                 schema: { type: string }
               Access-Control-Expose-Headers:
-                schema: { type: string }
+                schema:
+                  {
+                    type: string,
+                    example: "ETag, Location, X-Cache, X-Data-Source, X-Response-Time-Ms",
+                  }
               Access-Control-Max-Age:
                 schema: { type: integer }
           default:

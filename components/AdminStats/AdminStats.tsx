@@ -9,7 +9,18 @@ import { ApiNotification } from "@/components/ApiNotification/ApiNotification";
 interface Stats {
   postgres: { database: string; users: string; events: string; reservations: string };
   mongodb: { eventDetails: number; reviews: number };
-  redis: { keyspaceHits: number; keyspaceMisses: number; totalCommandsProcessed: number };
+  redis: {
+    keyspaceHits: number;
+    keyspaceMisses: number;
+    totalCommandsProcessed: number;
+    publicEventCache: {
+      hits: number;
+      misses: number;
+      writes: number;
+      invalidations: number;
+      errors: number;
+    };
+  };
 }
 
 export function AdminStats() {
@@ -57,6 +68,10 @@ export function AdminStats() {
   const hitRatio = redisTotal
     ? `${((stats.redis.keyspaceHits / redisTotal) * 100).toFixed(1)}%`
     : "—";
+  const eventCacheTotal = stats.redis.publicEventCache.hits + stats.redis.publicEventCache.misses;
+  const eventCacheHitRatio = eventCacheTotal
+    ? `${((stats.redis.publicEventCache.hits / eventCacheTotal) * 100).toFixed(1)}%`
+    : "—";
   return (
     <>
       <div className={styles.statGrid}>
@@ -74,10 +89,20 @@ export function AdminStats() {
           <small className={styles.muted}>PostgreSQL</small>
         </div>
         <div className={styles.statCard}>
-          <span>Redis cache hit-ratio</span>
+          <span>Redis keyspace hit-ratio</span>
           <strong>{hitRatio}</strong>
           <small className={styles.muted}>
             {stats.redis.totalCommandsProcessed.toLocaleString("hu-HU")} parancs
+          </small>
+        </div>
+        <div className={styles.statCard}>
+          <span>Nyilvános esemény-cache</span>
+          <strong>{eventCacheHitRatio}</strong>
+          <small className={styles.muted}>
+            {stats.redis.publicEventCache.hits} találat / {stats.redis.publicEventCache.misses}{" "}
+            hiány · {stats.redis.publicEventCache.writes} írás ·{" "}
+            {stats.redis.publicEventCache.invalidations} ürítés ·{" "}
+            {stats.redis.publicEventCache.errors} hiba
           </small>
         </div>
         <div className={styles.statCard}>

@@ -6,6 +6,12 @@ import { acquireTicketLock, query, transaction } from "@/lib/db/postgres";
 import { getOptionalRequestUser, requireRole } from "@/lib/auth-utils";
 import { ApiError } from "@/lib/utils/rfc9457Builder";
 import { hal } from "@/lib/utils/halBuilder";
+import {
+  invalidatePublicEventCache,
+  publicEventItemCacheKey,
+  readPublicEventCache,
+  writePublicEventCache,
+} from "@/lib/cache/public-events";
 
 type RouteContext = { params: Promise<{ id: string }> };
 const idSchema = z.string().regex(/^\d+$/);
@@ -61,6 +67,16 @@ export async function GET(request: Request, context: RouteContext) {
     if (!idSchema.safeParse(id).success)
       throw new ApiError(400, "Invalid event ID", "The event ID must be numeric.");
     const user = await getOptionalRequestUser(request);
+    let cacheStatus: "HIT" | "MISS" | "BYPASS" = "BYPASS";
+    if (!user) {
+      const cached = await readPublicEventCache<unknown>(publicEventItemCacheKey(id));
+      cacheStatus = cached.status;
+      if (cached.value !== null) {
+        const response = etagResponse(request, cached.value, "redis-cache");
+        response.headers.set("X-Cache", cached.status);
+        return response;
+      }
+    }
     const event = await findEvent(id);
     if (!event || (event.status !== "PUBLISHED" && user?.role !== "ROLE_ADMIN")) {
       throw new ApiError(404, "Event not found", "No visible event exists with this ID.");
@@ -85,13 +101,18 @@ export async function GET(request: Request, context: RouteContext) {
         : {}),
     };
     const body = hal({ ...event, description: details?.description || "" }, links);
+    if (!user) await writePublicEventCache(publicEventItemCacheKey(id), body);
     const response = etagResponse(
       request,
       body,
       "postgres+mongo",
       user ? "private, no-store" : "public, max-age=0, must-revalidate",
     );
-    if (user) response.headers.set("Cache-Control", "private, no-store");
+    if (user) {
+      response.headers.set("Cache-Control", "private, no-store");
+    } else {
+      response.headers.set("X-Cache", cacheStatus);
+    }
     return response;
   } catch (error) {
     return apiProblem(request, error);
@@ -148,12 +169,14 @@ export async function PUT(request: Request, context: RouteContext) {
     );
     if (!updated.rowCount)
       throw new ApiError(404, "Event not found", "No event exists with this ID.");
+    await invalidatePublicEventCache(id);
     return apiResponse(
       request,
       hal(updated.rows[0], { self: { href: `/api/v1/events/${id}` } }),
       200,
       "postgres",
       {
+        Location: `/api/v1/events/${id}`,
         "Content-Type": "application/hal+json; charset=utf-8",
       },
     );
@@ -322,6 +345,7 @@ export async function PATCH(request: Request, context: RouteContext) {
 
       return updatedEvent;
     });
+    await invalidatePublicEventCache(id);
     if (Object.prototype.hasOwnProperty.call(parsedPatch.data, "description")) {
       const db = await getMongoDb();
       const description = parsedPatch.data.description;
@@ -351,6 +375,7 @@ export async function PATCH(request: Request, context: RouteContext) {
       200,
       "postgres+mongo",
       {
+        Location: `/api/v1/events/${id}`,
         "Content-Type": "application/hal+json; charset=utf-8",
       },
     );
@@ -385,12 +410,13 @@ export async function DELETE(request: Request, context: RouteContext) {
     }
     if (!result.rowCount)
       throw new ApiError(404, "Event not found", "No event exists with this ID.");
+    await invalidatePublicEventCache(id);
     await (
       await getMongoDb()
     )
       .collection("event_details")
       .deleteOne({ eventId: Long.fromString(id) });
-    return emptyResponse(request, 204, {}, "postgres+mongo");
+    return emptyResponse(request, 204, { Location: `/api/v1/events/${id}` }, "postgres+mongo");
   } catch (error) {
     return apiProblem(request, error);
   }

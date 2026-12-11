@@ -90,7 +90,6 @@ export async function POST(request: Request, context: RouteContext) {
       );
 
     const db = await getMongoDb();
-    await db.collection("reviews").createIndex({ eventId: 1, userId: 1 }, { unique: true });
     const inserted = await db.collection("reviews").insertOne({
       eventId: Long.fromString(id),
       userId: Long.fromNumber(user.id),
