@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.4.2
+
+- Allowed approved performers to review completed events they performed at.
+
 ## 1.4.1
 
 - Documented REST constraints and completed the OpenAPI and Swagger UI documentation.

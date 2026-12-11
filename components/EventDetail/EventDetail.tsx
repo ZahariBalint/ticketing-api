@@ -101,7 +101,12 @@ export function EventDetail({ id }: { id: string }) {
           </section>
           <HateoasInspector data={raw} />
           {event.status === "COMPLETED" && (
-            <ReviewsPanel eventId={id} canReview={session?.user?.role === "ROLE_USER"} />
+            <ReviewsPanel
+              eventId={id}
+              canReview={
+                session?.user?.role === "ROLE_USER" || session?.user?.role === "ROLE_PERFORMER"
+              }
+            />
           )}
         </div>
         <div style={{ display: "grid", gap: 18, alignContent: "start" }}>

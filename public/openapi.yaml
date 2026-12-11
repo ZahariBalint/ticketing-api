@@ -519,8 +519,8 @@ paths:
           $ref: "#/components/responses/Problem"
     post:
       operationId: createEventReview
-      summary: Review a completed event after attending
-      x-required-role: ROLE_USER
+      summary: Review a completed event after attending or performing
+      x-required-role: [ROLE_USER, ROLE_PERFORMER]
       requestBody:
         required: true
         content:

@@ -51,7 +51,7 @@ export async function GET(request: Request, context: RouteContext) {
 
 export async function POST(request: Request, context: RouteContext) {
   try {
-    const user = await requireRole(request, ["ROLE_USER"]);
+    const user = await requireRole(request, ["ROLE_USER", "ROLE_PERFORMER"]);
     const { id } = await context.params;
     if (!/^\d+$/.test(id))
       throw new ApiError(400, "Invalid event ID", "The event ID must be numeric.");
@@ -65,19 +65,28 @@ export async function POST(request: Request, context: RouteContext) {
       throw new ApiError(422, "Validation failed", "Provide a rating from 1 to 5 and a comment.", {
         errors: parsed.error.flatten().fieldErrors,
       });
-    const eligibility = await query(
-      `SELECT 1 FROM reservations r
-       JOIN ticket_types t ON t.id = r.ticket_type_id
-       JOIN events e ON e.id = t.event_id
-       WHERE r.user_id = $1 AND e.id = $2 AND r.status = 'CONFIRMED'
-         AND e.status = 'COMPLETED' LIMIT 1`,
-      [user.id, id],
-    );
+    const eligibility =
+      user.role === "ROLE_USER"
+        ? await query(
+            `SELECT 1 FROM reservations r
+             JOIN ticket_types t ON t.id = r.ticket_type_id
+             JOIN events e ON e.id = t.event_id
+             WHERE r.user_id = $1 AND e.id = $2 AND r.status = 'CONFIRMED'
+               AND e.status = 'COMPLETED' LIMIT 1`,
+            [user.id, id],
+          )
+        : await query(
+            `SELECT 1 FROM event_applications a
+             JOIN events e ON e.id = a.event_id
+             WHERE a.performer_id = $1 AND e.id = $2 AND a.status = 'APPROVED'
+               AND e.status = 'COMPLETED' LIMIT 1`,
+            [user.id, id],
+          );
     if (!eligibility.rowCount)
       throw new ApiError(
         403,
         "Review not allowed",
-        "Only customers with a confirmed reservation can review a completed event.",
+        "A confirmed reservation or an approved performer application is required to review a completed event.",
       );
 
     const db = await getMongoDb();
