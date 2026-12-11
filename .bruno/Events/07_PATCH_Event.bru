@@ -1,11 +1,11 @@
 meta {
-  name: Admin approve application
+  name: Partially update event
   type: http
-  seq: 4
+  seq: 7
 }
 
 patch {
-  url: {{baseUrl}}/api/v1/admin/applications/{{applicationId}}
+  url: {{baseUrl}}/api/v1/events/{{eventId}}
   body: json
   auth: bearer
 }
@@ -21,10 +21,12 @@ auth:bearer {
 
 body {
   {
-    "status": "APPROVED"
+    "title": "Updated Bruno Event",
+    "description": "Updated through JSON Merge Patch."
   }
 }
 
 assert {
   res.status: 200
+  res.headers["location"]: isNotEmpty
 }

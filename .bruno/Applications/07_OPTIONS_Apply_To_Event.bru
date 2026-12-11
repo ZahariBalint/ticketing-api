@@ -1,11 +1,11 @@
 meta {
-  name: Options events
+  name: OPTIONS apply to event
   type: http
-  seq: 11
+  seq: 7
 }
 
 options {
-  url: {{baseUrl}}/api/v1/events/{{eventId}}
+  url: {{baseUrl}}/api/v1/events/{{eventId}}/applications
   body: none
   auth: none
 }
@@ -13,11 +13,11 @@ options {
 headers {
   Accept: application/hal+json, application/problem+json
   Origin: {{baseUrl}}
-  Access-Control-Request-Method: PUT
+  Access-Control-Request-Method: POST
   Access-Control-Request-Headers: Authorization, Content-Type
 }
 
 assert {
   res.status: 204
-  res.headers["access-control-allow-methods"]: contains(PUT)
+  res.headers["access-control-allow-methods"]: contains(POST)
 }

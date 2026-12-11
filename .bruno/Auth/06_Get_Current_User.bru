@@ -1,0 +1,24 @@
+meta {
+  name: Get current customer
+  type: http
+  seq: 6
+}
+
+get {
+  url: {{baseUrl}}/api/v1/auth/me
+  body: none
+  auth: bearer
+}
+
+headers {
+  Accept: application/hal+json, application/problem+json
+}
+
+auth:bearer {
+  token: {{userToken}}
+}
+
+assert {
+  res.status: 200
+  res.body.role: ROLE_USER
+}

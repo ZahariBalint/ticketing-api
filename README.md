@@ -84,7 +84,9 @@ The local database seeds an administrator, and public registration creates custo
 
 The OpenAPI 3.1 description is served at [`/openapi.yaml`](./public/openapi.yaml), and the interactive Swagger UI is available at [`/api-docs`](http://localhost:3000/api-docs). Both URLs are linked from the API root. `public/openapi.yaml` is the canonical contract and is included in the standalone Docker image.
 
-Bruno's `13_Conditional_Get_Events` request sends `If-None-Match: *` and expects `304 Not Modified`. It can be run after configuring the collection environment; no TLS certificate is required.
+Bruno's `Events/09_Conditional_GET_Events` request sends `If-None-Match: *` and expects `304 Not Modified`. It can be run after configuring the collection environment; no TLS certificate is required.
+
+The Bruno collection groups requests by API resource under `.bruno` (Discovery, Auth, Events, Applications, Reservations, Reviews, Admin, and Errors). Register the sample customer and performer once, run their login requests, then copy each response's `accessToken` into the matching token variable in the local environment. The local seeded admin credentials are prefilled. After creating an event, copy its event and ticket type IDs into the environment; after applying or reserving, copy the returned application or reservation ID as needed. Review requests require a completed event plus a confirmed customer reservation or an approved performer application. Use a fresh email if you register the sample accounts again.
 
 The database data is stored in Docker volumes and survives container restarts. Stop the services with `Ctrl+C` or `docker compose down`. To intentionally remove all local database data as well, run `docker compose down -v`.
 

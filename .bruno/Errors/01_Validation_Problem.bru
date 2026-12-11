@@ -1,7 +1,7 @@
 meta {
-  name: Error RFC 9457
+  name: Invalid reservation returns RFC 9457
   type: http
-  seq: 8
+  seq: 1
 }
 
 post {
@@ -29,4 +29,5 @@ body {
 assert {
   res.status: 422
   res.headers["content-type"]: contains(application/problem+json)
+  res.body.status: 422
 }

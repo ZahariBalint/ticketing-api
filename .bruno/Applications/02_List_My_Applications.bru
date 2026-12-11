@@ -1,0 +1,23 @@
+meta {
+  name: List my applications
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{baseUrl}}/api/v1/performers/me/applications
+  body: none
+  auth: bearer
+}
+
+headers {
+  Accept: application/hal+json, application/problem+json
+}
+
+auth:bearer {
+  token: {{performerToken}}
+}
+
+assert {
+  res.status: 200
+}

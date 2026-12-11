@@ -1,17 +1,13 @@
 meta {
-  name: Head event
+  name: List published events
   type: http
-  seq: 10
+  seq: 1
 }
 
-head {
-  url: {{baseUrl}}/api/v1/events/{{eventId}}
+get {
+  url: {{baseUrl}}/api/v1/events
   body: none
-  auth: bearer
-}
-
-auth:bearer {
-  token: {{adminToken}}
+  auth: none
 }
 
 headers {
@@ -21,4 +17,5 @@ headers {
 assert {
   res.status: 200
   res.headers["content-type"]: contains(application/hal+json)
+  res.headers["x-cache"]: isNotEmpty
 }

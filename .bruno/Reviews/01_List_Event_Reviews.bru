@@ -1,11 +1,11 @@
 meta {
-  name: Root HATEOAS
+  name: List event reviews
   type: http
   seq: 1
 }
 
 get {
-  url: {{baseUrl}}/api/v1
+  url: {{baseUrl}}/api/v1/events/{{eventId}}/reviews
   body: none
   auth: none
 }
@@ -16,5 +16,4 @@ headers {
 
 assert {
   res.status: 200
-  res.body._links.collection.href: /api/v1/events
 }

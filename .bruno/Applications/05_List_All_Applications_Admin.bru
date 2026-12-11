@@ -1,20 +1,23 @@
 meta {
-  name: Get events
+  name: List applications (admin)
   type: http
-  seq: 2
+  seq: 5
 }
 
 get {
-  url: {{baseUrl}}/api/v1/events
+  url: {{baseUrl}}/api/v1/admin/applications
   body: none
-  auth: none
+  auth: bearer
 }
 
 headers {
   Accept: application/hal+json, application/problem+json
 }
 
+auth:bearer {
+  token: {{adminToken}}
+}
+
 assert {
   res.status: 200
-  res.headers["content-type"]: contains(application/hal+json)
 }

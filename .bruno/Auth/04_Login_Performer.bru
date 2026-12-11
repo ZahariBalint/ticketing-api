@@ -1,0 +1,28 @@
+meta {
+  name: Login performer
+  type: http
+  seq: 4
+}
+
+post {
+  url: {{baseUrl}}/api/v1/auth/login
+  body: json
+  auth: none
+}
+
+headers {
+  Content-Type: application/json
+  Accept: application/json, application/problem+json
+}
+
+body {
+  {
+    "email": "{{performerEmail}}",
+    "password": "{{performerPassword}}"
+  }
+}
+
+assert {
+  res.status: 200
+  res.body.accessToken: isNotEmpty
+}

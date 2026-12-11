@@ -1,0 +1,24 @@
+meta {
+  name: Cancel pending reservation
+  type: http
+  seq: 5
+}
+
+delete {
+  url: {{baseUrl}}/api/v1/reservations/{{reservationId}}
+  body: none
+  auth: bearer
+}
+
+headers {
+  Accept: application/hal+json, application/problem+json
+}
+
+auth:bearer {
+  token: {{userToken}}
+}
+
+assert {
+  res.status: 200
+  res.headers["location"]: isNotEmpty
+}

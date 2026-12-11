@@ -1,0 +1,24 @@
+meta {
+  name: Storage and cache statistics
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{baseUrl}}/api/v1/admin/storage-stats
+  body: none
+  auth: bearer
+}
+
+headers {
+  Accept: application/hal+json, application/problem+json
+}
+
+auth:bearer {
+  token: {{adminToken}}
+}
+
+assert {
+  res.status: 200
+  res.body.redis.publicEventCache: isNotEmpty
+}

@@ -1,0 +1,23 @@
+meta {
+  name: OPTIONS event
+  type: http
+  seq: 4
+}
+
+options {
+  url: {{baseUrl}}/api/v1/events/{{eventId}}
+  body: none
+  auth: none
+}
+
+headers {
+  Accept: application/hal+json, application/problem+json
+  Origin: {{baseUrl}}
+  Access-Control-Request-Method: PUT
+  Access-Control-Request-Headers: Authorization, Content-Type
+}
+
+assert {
+  res.status: 204
+  res.headers["access-control-allow-methods"]: contains(PUT)
+}

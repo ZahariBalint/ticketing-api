@@ -1,0 +1,44 @@
+meta {
+  name: Create published event
+  type: http
+  seq: 5
+}
+
+post {
+  url: {{baseUrl}}/api/v1/events
+  body: json
+  auth: bearer
+}
+
+headers {
+  Content-Type: application/json
+  Accept: application/hal+json, application/problem+json
+}
+
+auth:bearer {
+  token: {{adminToken}}
+}
+
+body {
+  {
+    "title": "Bruno Test Event",
+    "location": "Budapest",
+    "startTime": "2027-01-15T18:00:00.000Z",
+    "endTime": "2027-01-15T22:00:00.000Z",
+    "status": "PUBLISHED",
+    "description": "Event created by the Bruno collection.",
+    "ticketTypes": [
+      {
+        "name": "Standard",
+        "price": 10000,
+        "totalQuantity": 100
+      }
+    ]
+  }
+}
+
+assert {
+  res.status: 201
+  res.headers["location"]: isNotEmpty
+  res.body.id: isNotEmpty
+}

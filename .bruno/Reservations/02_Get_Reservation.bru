@@ -1,0 +1,24 @@
+meta {
+  name: Get reservation
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{baseUrl}}/api/v1/reservations/{{reservationId}}
+  body: none
+  auth: bearer
+}
+
+headers {
+  Accept: application/hal+json, application/problem+json
+}
+
+auth:bearer {
+  token: {{userToken}}
+}
+
+assert {
+  res.status: 200
+  res.body.id: isNotEmpty
+}

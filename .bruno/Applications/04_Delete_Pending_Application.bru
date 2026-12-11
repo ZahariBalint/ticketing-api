@@ -1,0 +1,24 @@
+meta {
+  name: Delete pending application
+  type: http
+  seq: 4
+}
+
+delete {
+  url: {{baseUrl}}/api/v1/events/{{eventId}}/applications/{{applicationId}}
+  body: none
+  auth: bearer
+}
+
+headers {
+  Accept: application/hal+json, application/problem+json
+}
+
+auth:bearer {
+  token: {{performerToken}}
+}
+
+assert {
+  res.status: 204
+  res.headers["location"]: isNotEmpty
+}

@@ -1,7 +1,7 @@
 meta {
-  name: Put event (replace)
+  name: Replace event
   type: http
-  seq: 12
+  seq: 6
 }
 
 put {
@@ -21,14 +21,15 @@ auth:bearer {
 
 body {
   {
-    "title": "Updated event title",
+    "title": "Replaced Bruno Event",
     "location": "Budapest",
     "startTime": "2027-01-15T18:00:00.000Z",
     "endTime": "2027-01-15T22:00:00.000Z",
-    "status": "DRAFT"
+    "status": "PUBLISHED"
   }
 }
 
 assert {
   res.status: 200
+  res.headers["location"]: isNotEmpty
 }

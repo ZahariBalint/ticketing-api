@@ -1,0 +1,23 @@
+meta {
+  name: Get confirmed ticket
+  type: http
+  seq: 4
+}
+
+get {
+  url: {{baseUrl}}/api/v1/reservations/{{reservationId}}/ticket
+  body: none
+  auth: bearer
+}
+
+headers {
+  Accept: application/json, application/problem+json
+}
+
+auth:bearer {
+  token: {{userToken}}
+}
+
+assert {
+  res.status: 200
+}

@@ -1,7 +1,7 @@
 meta {
   name: Pay reservation (demo)
   type: http
-  seq: 6
+  seq: 3
 }
 
 post {
@@ -27,4 +27,5 @@ body {
 
 assert {
   res.status: 201
+  res.headers["location"]: isNotEmpty
 }

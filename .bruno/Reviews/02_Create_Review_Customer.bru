@@ -1,11 +1,11 @@
 meta {
-  name: Create reservation
+  name: Review completed event (customer)
   type: http
-  seq: 5
+  seq: 2
 }
 
 post {
-  url: {{baseUrl}}/api/v1/reservations
+  url: {{baseUrl}}/api/v1/events/{{eventId}}/reviews
   body: json
   auth: bearer
 }
@@ -21,11 +21,12 @@ auth:bearer {
 
 body {
   {
-    "ticketTypeId": {{ticketTypeId}},
-    "quantity": 2
+    "rating": 5,
+    "comment": "Bruno customer review for a completed event."
   }
 }
 
 assert {
   res.status: 201
+  res.headers["location"]: isNotEmpty
 }
