@@ -1,0 +1,4 @@
+CREATE SEQUENCE IF NOT EXISTS reservation_fencing_seq AS BIGINT;
+
+ALTER TABLE ticket_types
+    ADD COLUMN IF NOT EXISTS fencing_token BIGINT NOT NULL DEFAULT 0;

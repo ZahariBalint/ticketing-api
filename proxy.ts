@@ -24,6 +24,7 @@ const API_ROUTES: Array<{ path: RegExp; methods: string[] }> = [
 ];
 
 export function proxy(request: NextRequest) {
+  const requestId = crypto.randomUUID();
   const pathname = request.nextUrl.pathname;
   const isVersionedApiPath = pathname === "/api/v1" || pathname.startsWith("/api/v1/");
   const route = isVersionedApiPath ? findApiRoute(pathname) : undefined;
@@ -37,19 +38,19 @@ export function proxy(request: NextRequest) {
   if (request.method === "OPTIONS" && request.nextUrl.pathname.startsWith("/api/")) {
     if (isVersionedApiPath && !route) {
       const response = problem(404, "Not Found", "No API resource exists at this URI.", pathname);
-      applyHeaders(response, request, origin, isAllowedOrigin);
+      applyHeaders(response, request, origin, isAllowedOrigin, undefined, requestId);
       return response;
     }
     const response = new NextResponse(null, { status: 204 });
     if (route) response.headers.set("Allow", getAllowedMethods(route).join(", "));
-    applyHeaders(response, request, origin, isAllowedOrigin);
+    applyHeaders(response, request, origin, isAllowedOrigin, undefined, requestId);
     return response;
   }
 
   if (isVersionedApiPath) {
     if (!route) {
       const response = problem(404, "Not Found", "No API resource exists at this URI.", pathname);
-      applyHeaders(response, request, origin, isAllowedOrigin);
+      applyHeaders(response, request, origin, isAllowedOrigin, undefined, requestId);
       return response;
     }
 
@@ -62,12 +63,13 @@ export function proxy(request: NextRequest) {
         pathname,
       );
       response.headers.set("Allow", methods.join(", "));
-      applyHeaders(response, request, origin, isAllowedOrigin);
+      applyHeaders(response, request, origin, isAllowedOrigin, undefined, requestId);
       return response;
     }
   }
 
   const forwardedHeaders = new Headers(request.headers);
+  forwardedHeaders.set("x-request-id", requestId);
   const nonce = btoa(crypto.randomUUID());
   const csp = [
     "default-src 'self'",
@@ -85,7 +87,7 @@ export function proxy(request: NextRequest) {
   forwardedHeaders.set("x-nonce", nonce);
   forwardedHeaders.set("Content-Security-Policy", csp);
   const response = NextResponse.next({ request: { headers: forwardedHeaders } });
-  applyHeaders(response, request, origin, isAllowedOrigin, csp);
+  applyHeaders(response, request, origin, isAllowedOrigin, csp, requestId);
   return response;
 }
 
@@ -106,7 +108,9 @@ function applyHeaders(
   origin: string | null,
   isAllowedOrigin: boolean,
   csp?: string,
+  requestId?: string,
 ) {
+  if (requestId) response.headers.set("X-Request-ID", requestId);
   if (request.nextUrl.pathname.startsWith("/api/")) {
     const vary = response.headers
       .get("Vary")
@@ -129,7 +133,7 @@ function applyHeaders(
     );
     response.headers.set(
       "Access-Control-Expose-Headers",
-      "ETag, Link, Location, X-Cache, X-Data-Source, X-Response-Time-Ms",
+      "ETag, Link, Location, Retry-After, X-Cache, X-Data-Source, X-RateLimit-Limit, X-RateLimit-Remaining, X-Request-ID, X-Response-Time-Ms",
     );
     response.headers.set("Access-Control-Max-Age", "600");
     if (origin && isAllowedOrigin) {

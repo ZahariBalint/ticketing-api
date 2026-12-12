@@ -7,6 +7,18 @@ CREATE TABLE IF NOT EXISTS users (
     created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 
+CREATE TABLE IF NOT EXISTS decision_log (
+    id BIGSERIAL PRIMARY KEY,
+    request_id UUID,
+    actor_id BIGINT REFERENCES users(id) ON DELETE SET NULL,
+    action TEXT NOT NULL,
+    entity_type VARCHAR(50) NOT NULL,
+    entity_id TEXT NOT NULL,
+    outcome VARCHAR(20) NOT NULL CHECK (outcome IN ('COMMITTED', 'REJECTED')),
+    details JSONB NOT NULL DEFAULT '{}'::JSONB,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
 CREATE TABLE IF NOT EXISTS events (
     id BIGSERIAL PRIMARY KEY,
     title VARCHAR(200) NOT NULL,
@@ -43,8 +55,11 @@ CREATE TABLE IF NOT EXISTS ticket_types (
     price NUMERIC(10, 2) NOT NULL CHECK (price >= 0),
     total_quantity INT NOT NULL CHECK (total_quantity > 0),
     available_quantity INT NOT NULL CHECK (available_quantity >= 0),
+    fencing_token BIGINT NOT NULL DEFAULT 0,
     CONSTRAINT chk_quantity_integrity CHECK (available_quantity <= total_quantity)
 );
+
+CREATE SEQUENCE IF NOT EXISTS reservation_fencing_seq AS BIGINT;
 
 CREATE TABLE IF NOT EXISTS reservations (
     id BIGSERIAL PRIMARY KEY,
@@ -68,7 +83,18 @@ CREATE TABLE IF NOT EXISTS payments (
     processed_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 
+CREATE TABLE IF NOT EXISTS cache_invalidation_outbox (
+    id BIGSERIAL PRIMARY KEY,
+    event_id BIGINT NOT NULL,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    processed_at TIMESTAMPTZ
+);
+
 CREATE INDEX IF NOT EXISTS idx_users_role ON users(role);
+CREATE INDEX IF NOT EXISTS idx_decision_log_entity ON decision_log(entity_type, entity_id, created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_decision_log_actor ON decision_log(actor_id, created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_cache_invalidation_pending ON cache_invalidation_outbox(id)
+    WHERE processed_at IS NULL;
 CREATE INDEX IF NOT EXISTS idx_events_status_time ON events(status, start_time);
 CREATE INDEX IF NOT EXISTS idx_events_start_time ON events(start_time);
 CREATE INDEX IF NOT EXISTS idx_applications_event_status ON event_applications(event_id, status);

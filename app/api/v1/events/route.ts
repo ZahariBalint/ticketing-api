@@ -1,9 +1,10 @@
 import { Long } from "mongodb";
 import { z } from "zod";
 import { apiProblem, apiResponse, etagResponse, parseJson } from "@/lib/api";
-import { getMongoDb } from "@/lib/db/mongodb";
+import { ensureEventDetails, getMongoDb, updateEventDetails } from "@/lib/db/mongodb";
 import { query, transaction } from "@/lib/db/postgres";
 import { getOptionalRequestUser, requireRole } from "@/lib/auth-utils";
+import { writeDecisionLog } from "@/lib/db/decision-log";
 import { ApiError } from "@/lib/utils/rfc9457Builder";
 import { hal } from "@/lib/utils/halBuilder";
 import { findUnsplashEventImage } from "@/lib/unsplash";
@@ -196,7 +197,7 @@ export async function HEAD(request: Request) {
 
 export async function POST(request: Request) {
   try {
-    await requireRole(request, ["ROLE_ADMIN"]);
+    const user = await requireRole(request, ["ROLE_ADMIN"]);
     const parsed = eventSchema.safeParse(await parseJson(request));
     if (!parsed.success) {
       throw new ApiError(422, "Validation failed", "The event or ticket details are invalid.", {
@@ -249,24 +250,42 @@ export async function POST(request: Request) {
         );
         tickets.push(inserted.rows[0]);
       }
+      await writeDecisionLog(client, request, {
+        action: "event.created",
+        entityType: "event",
+        entityId: id,
+        actorId: user.id,
+        details: { status: parsed.data.status, ticketTypeCount: tickets.length },
+      });
       return { ...created.rows[0], ticketTypes: tickets };
     });
     try {
-      await (await getMongoDb()).collection("event_details").updateOne(
-        { eventId: Long.fromString(String(event.id)) },
-        {
-          $set: parsed.data.description ? { description: parsed.data.description } : {},
-          $setOnInsert: {
-            eventId: Long.fromString(String(event.id)),
-            performers: [],
-            technicalRider: {},
-          },
-        },
-        { upsert: true },
-      );
+      const eventId = Long.fromString(String(event.id));
+      await ensureEventDetails(eventId);
+      if (parsed.data.description) {
+        await updateEventDetails(eventId, { $set: { description: parsed.data.description } });
+      }
     } catch (error) {
       try {
-        await query("DELETE FROM events WHERE id = $1", [event.id]);
+        await (
+          await getMongoDb()
+        )
+          .collection("event_details")
+          .deleteOne({ eventId: Long.fromString(String(event.id)) });
+      } catch (cleanupError) {
+        console.error("Could not remove incomplete MongoDB event details:", cleanupError);
+      }
+      try {
+        await transaction(async (client) => {
+          await client.query("DELETE FROM events WHERE id = $1", [event.id]);
+          await writeDecisionLog(client, request, {
+            action: "event.creation_compensated",
+            entityType: "event",
+            entityId: event.id,
+            actorId: user.id,
+            details: { reason: "event_details_write_failed" },
+          });
+        });
       } catch (rollbackError) {
         console.error("Could not compensate a failed MongoDB event detail write:", rollbackError);
       }

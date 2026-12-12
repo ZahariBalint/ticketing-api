@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.6.0
+
+- Added Redis rate limits, PostgreSQL fencing tokens, MongoDB schema validation and OCC, transactional decision logs, and retryable cache invalidation.
+
 ## 1.5.0
 
 - Added a paginated event catalog with date and location filters, sortable event statuses, and three-event homepage previews.

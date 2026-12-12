@@ -1,4 +1,5 @@
 import { getRedis } from "@/lib/db/redis";
+import { query } from "@/lib/db/postgres";
 
 const PUBLIC_EVENT_CACHE_TTL_SECONDS = 30;
 export const PUBLIC_EVENT_LIST_CACHE_KEY = "cache:public-events:list:v2";
@@ -85,6 +86,17 @@ export async function writePublicEventCache(key: string, value: unknown): Promis
 }
 
 export async function invalidatePublicEventCache(eventId: string | number): Promise<void> {
+  if (await invalidatePublicEventCacheNow(eventId)) return;
+  try {
+    await query("INSERT INTO cache_invalidation_outbox (event_id) VALUES ($1)", [eventId]);
+  } catch (error) {
+    console.error("Could not queue a public event cache invalidation:", error);
+  }
+}
+
+export async function invalidatePublicEventCacheNow(
+  eventId: string | number,
+): Promise<boolean> {
   try {
     await getRedis().eval(
       `local deleted = redis.call('DEL', KEYS[1], KEYS[2])
@@ -95,9 +107,11 @@ export async function invalidatePublicEventCache(eventId: string | number): Prom
       publicEventItemCacheKey(eventId),
       metricKeys.invalidations,
     );
+    return true;
   } catch (error) {
     console.error("Could not invalidate the public event cache:", error);
     recordMetric("errors");
+    return false;
   }
 }
 

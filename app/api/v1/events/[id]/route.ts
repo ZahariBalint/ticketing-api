@@ -1,9 +1,10 @@
 import { Long } from "mongodb";
 import { z } from "zod";
 import { apiProblem, apiResponse, emptyResponse, etagResponse, parseJson } from "@/lib/api";
-import { getMongoDb } from "@/lib/db/mongodb";
+import { getMongoDb, updateEventDetails } from "@/lib/db/mongodb";
 import { acquireTicketLock, query, transaction } from "@/lib/db/postgres";
 import { getOptionalRequestUser, requireRole } from "@/lib/auth-utils";
+import { writeDecisionLog } from "@/lib/db/decision-log";
 import { ApiError } from "@/lib/utils/rfc9457Builder";
 import { hal } from "@/lib/utils/halBuilder";
 import {
@@ -129,7 +130,7 @@ export async function HEAD(request: Request, context: RouteContext) {
 
 export async function PUT(request: Request, context: RouteContext) {
   try {
-    await requireRole(request, ["ROLE_ADMIN"]);
+    const user = await requireRole(request, ["ROLE_ADMIN"]);
     const { id } = await context.params;
     if (!idSchema.safeParse(id).success)
       throw new ApiError(400, "Invalid event ID", "The event ID must be numeric.");
@@ -157,21 +158,31 @@ export async function PUT(request: Request, context: RouteContext) {
         "The event end time must be after its start time.",
       );
     }
-    const updated = await query(
-      `UPDATE events SET title = $2, location = $3, start_time = $4, end_time = $5, status = $6
-       WHERE id = $1
-       RETURNING id, title, location, start_time AS "startTime", end_time AS "endTime", status`,
-      [
-        id,
-        parsed.data.title,
-        parsed.data.location,
-        parsed.data.startTime,
-        parsed.data.endTime,
-        parsed.data.status,
-      ],
-    );
-    if (!updated.rowCount)
-      throw new ApiError(404, "Event not found", "No event exists with this ID.");
+    const updated = await transaction(async (client) => {
+      const result = await client.query(
+        `UPDATE events SET title = $2, location = $3, start_time = $4, end_time = $5, status = $6
+         WHERE id = $1
+         RETURNING id, title, location, start_time AS "startTime", end_time AS "endTime", status`,
+        [
+          id,
+          parsed.data.title,
+          parsed.data.location,
+          parsed.data.startTime,
+          parsed.data.endTime,
+          parsed.data.status,
+        ],
+      );
+      if (!result.rowCount)
+        throw new ApiError(404, "Event not found", "No event exists with this ID.");
+      await writeDecisionLog(client, request, {
+        action: "event.updated",
+        entityType: "event",
+        entityId: id,
+        actorId: user.id,
+        details: { fields: Object.keys(parsed.data) },
+      });
+      return result;
+    });
     await invalidatePublicEventCache(id);
     return apiResponse(
       request,
@@ -190,7 +201,7 @@ export async function PUT(request: Request, context: RouteContext) {
 
 export async function PATCH(request: Request, context: RouteContext) {
   try {
-    await requireRole(request, ["ROLE_ADMIN"]);
+    const user = await requireRole(request, ["ROLE_ADMIN"]);
     if (
       !request.headers.get("content-type")?.toLowerCase().startsWith("application/merge-patch+json")
     ) {
@@ -346,30 +357,22 @@ export async function PATCH(request: Request, context: RouteContext) {
         }
       }
 
+      await writeDecisionLog(client, request, {
+        action: "event.updated",
+        entityType: "event",
+        entityId: id,
+        actorId: user.id,
+        details: { fields: Object.keys(parsedPatch.data) },
+      });
       return updatedEvent;
     });
     await invalidatePublicEventCache(id);
     if (Object.prototype.hasOwnProperty.call(parsedPatch.data, "description")) {
-      const db = await getMongoDb();
       const description = parsedPatch.data.description;
       if (description === null) {
-        await db.collection("event_details").updateOne(
-          { eventId: Long.fromString(id) },
-          {
-            $unset: { description: "" },
-            $setOnInsert: { eventId: Long.fromString(id), performers: [], technicalRider: {} },
-          },
-          { upsert: true },
-        );
+        await updateEventDetails(Long.fromString(id), { $unset: { description: "" } });
       } else {
-        await db.collection("event_details").updateOne(
-          { eventId: Long.fromString(id) },
-          {
-            $set: { description },
-            $setOnInsert: { eventId: Long.fromString(id), performers: [], technicalRider: {} },
-          },
-          { upsert: true },
-        );
+        await updateEventDetails(Long.fromString(id), { $set: { description } });
       }
     }
     return apiResponse(
@@ -389,13 +392,24 @@ export async function PATCH(request: Request, context: RouteContext) {
 
 export async function DELETE(request: Request, context: RouteContext) {
   try {
-    await requireRole(request, ["ROLE_ADMIN"]);
+    const user = await requireRole(request, ["ROLE_ADMIN"]);
     const { id } = await context.params;
     if (!idSchema.safeParse(id).success)
       throw new ApiError(400, "Invalid event ID", "The event ID must be numeric.");
     let result;
     try {
-      result = await query("DELETE FROM events WHERE id = $1", [id]);
+      result = await transaction(async (client) => {
+        const deleted = await client.query("DELETE FROM events WHERE id = $1", [id]);
+        if (deleted.rowCount) {
+          await writeDecisionLog(client, request, {
+            action: "event.deleted",
+            entityType: "event",
+            entityId: id,
+            actorId: user.id,
+          });
+        }
+        return deleted;
+      });
     } catch (error) {
       if (
         typeof error === "object" &&

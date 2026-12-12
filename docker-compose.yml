@@ -30,6 +30,25 @@ services:
       - ./db/seed-admin.sql:/bootstrap/seed-admin.sql:ro
     command: ["psql", "-v", "ON_ERROR_STOP=1", "-f", "/bootstrap/seed-admin.sql"]
 
+  schema-migrator:
+    image: postgres:16-alpine
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      PGHOST: postgres
+      PGDATABASE: ticketing
+      PGUSER: ticketing
+      PGPASSWORD: ticketing
+    volumes:
+      - ./db/migrations:/migrations:ro
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        for migration in /migrations/*.sql; do
+          psql -q -v ON_ERROR_STOP=1 -f "$$migration" || exit 1
+        done
+
   mongodb:
     image: mongo:7
     ports:
@@ -62,6 +81,8 @@ services:
     depends_on:
       postgres:
         condition: service_healthy
+      schema-migrator:
+        condition: service_completed_successfully
     environment:
       PGHOST: postgres
       PGDATABASE: ticketing
@@ -90,6 +111,8 @@ services:
       redis:
         condition: service_healthy
       admin-bootstrap:
+        condition: service_completed_successfully
+      schema-migrator:
         condition: service_completed_successfully
     environment:
       DATABASE_URL: postgresql://ticketing:ticketing@postgres:5432/ticketing

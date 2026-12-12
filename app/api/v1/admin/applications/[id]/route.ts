@@ -1,7 +1,8 @@
 import { z } from "zod";
 import { apiProblem, apiResponse, parseJson } from "@/lib/api";
 import { requireRole } from "@/lib/auth-utils";
-import { query } from "@/lib/db/postgres";
+import { query, transaction } from "@/lib/db/postgres";
+import { writeDecisionLog } from "@/lib/db/decision-log";
 import { ApiError } from "@/lib/utils/rfc9457Builder";
 import { hal } from "@/lib/utils/halBuilder";
 
@@ -9,7 +10,7 @@ type RouteContext = { params: Promise<{ id: string }> };
 
 export async function PATCH(request: Request, context: RouteContext) {
   try {
-    await requireRole(request, ["ROLE_ADMIN"]);
+    const user = await requireRole(request, ["ROLE_ADMIN"]);
     if (
       !request.headers.get("content-type")?.toLowerCase().startsWith("application/merge-patch+json")
     ) {
@@ -30,11 +31,23 @@ export async function PATCH(request: Request, context: RouteContext) {
       throw new ApiError(422, "Validation failed", "Set status to APPROVED or REJECTED.", {
         errors: parsed.error.flatten().fieldErrors,
       });
-    const result = await query(
-      `UPDATE event_applications SET status = $2 WHERE id = $1 AND status = 'PENDING'
-       RETURNING id, event_id AS "eventId", status`,
-      [id, parsed.data.status],
-    );
+    const result = await transaction(async (client) => {
+      const updated = await client.query(
+        `UPDATE event_applications SET status = $2 WHERE id = $1 AND status = 'PENDING'
+         RETURNING id, event_id AS "eventId", status`,
+        [id, parsed.data.status],
+      );
+      if (updated.rowCount) {
+        await writeDecisionLog(client, request, {
+          action: "application.reviewed",
+          entityType: "application",
+          entityId: id,
+          actorId: user.id,
+          details: { status: parsed.data.status },
+        });
+      }
+      return updated;
+    });
     if (!result.rowCount) {
       const existing = await query("SELECT status FROM event_applications WHERE id = $1", [id]);
       if (!existing.rowCount)

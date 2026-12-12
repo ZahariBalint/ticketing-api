@@ -3,10 +3,12 @@ import { z } from "zod";
 import { apiProblem, apiResponse, parseJson } from "@/lib/api";
 import { requireRole } from "@/lib/auth-utils";
 import { getRedis, releaseLock } from "@/lib/db/redis";
-import { acquireTicketLock, transaction } from "@/lib/db/postgres";
+import { acquireTicketLock, query, transaction } from "@/lib/db/postgres";
 import { invalidatePublicEventCache } from "@/lib/cache/public-events";
 import { ApiError } from "@/lib/utils/rfc9457Builder";
 import { hal } from "@/lib/utils/halBuilder";
+import { rateLimit } from "@/lib/rate-limit";
+import { writeDecisionLog } from "@/lib/db/decision-log";
 
 const reservationSchema = z.object({
   ticketTypeId: z.number().int().positive(),
@@ -21,6 +23,9 @@ export async function POST(request: Request) {
   try {
     const redis = getRedis();
     const user = await requireRole(request, ["ROLE_USER"]);
+    const limited = await rateLimit(request, "reservation-user", String(user.id), 20, 60);
+    if (limited) return limited;
+
     const parsed = reservationSchema.safeParse(await parseJson(request));
     if (!parsed.success)
       throw new ApiError(
@@ -29,6 +34,10 @@ export async function POST(request: Request) {
         "A valid ticket type and quantity (1–10) are required.",
         { errors: parsed.error.flatten().fieldErrors },
       );
+    const fence = await query<{ token: string }>(
+      "SELECT nextval('reservation_fencing_seq')::text AS token",
+    );
+    const fencingToken = fence.rows[0].token;
     userLock = `lock:reservation:${user.id}:${parsed.data.ticketTypeId}`;
     inventoryLock = `lock:inventory:${parsed.data.ticketTypeId}`;
 
@@ -63,6 +72,20 @@ export async function POST(request: Request) {
           "The requested ticket type is unavailable.",
         );
       }
+      const fenced = await client.query(
+        `UPDATE ticket_types
+         SET fencing_token = $2
+         WHERE id = $1 AND fencing_token < $2
+         RETURNING fencing_token`,
+        [parsed.data.ticketTypeId, fencingToken],
+      );
+      if (!fenced.rowCount) {
+        throw new ApiError(
+          409,
+          "Stale reservation lock",
+          "This reservation attempt was superseded by a newer lock.",
+        );
+      }
       const stock = await client.query(
         `UPDATE ticket_types SET available_quantity = available_quantity - $2
          WHERE id = $1 AND available_quantity >= $2
@@ -85,6 +108,17 @@ export async function POST(request: Request) {
                    status, expires_at AS "expiresAt", created_at AS "createdAt"`,
         [user.id, parsed.data.ticketTypeId, parsed.data.quantity, token],
       );
+      await writeDecisionLog(client, request, {
+        action: "reservation.created",
+        entityType: "reservation",
+        entityId: created.rows[0].id,
+        actorId: user.id,
+        details: {
+          ticketTypeId: parsed.data.ticketTypeId,
+          quantity: parsed.data.quantity,
+          totalPrice: created.rows[0].totalPrice,
+        },
+      });
       await redis.set(
         `ticket:count:${parsed.data.ticketTypeId}`,
         String(stock.rows[0].available_quantity),

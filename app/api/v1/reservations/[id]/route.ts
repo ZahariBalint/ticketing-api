@@ -6,6 +6,7 @@ import { acquireTicketLock, transaction } from "@/lib/db/postgres";
 import { invalidatePublicEventCache } from "@/lib/cache/public-events";
 import { ApiError } from "@/lib/utils/rfc9457Builder";
 import { hal } from "@/lib/utils/halBuilder";
+import { writeDecisionLog } from "@/lib/db/decision-log";
 
 type RouteContext = { params: Promise<{ id: string }> };
 const idSchema = z.string().regex(/^\d+$/);
@@ -54,6 +55,13 @@ async function findReservation(request: Request, id: string) {
            WHERE id = $1 RETURNING available_quantity`,
           [expired.rows[0].ticketTypeId, expired.rows[0].quantity],
         );
+        await writeDecisionLog(client, request, {
+          action: "reservation.expired",
+          entityType: "reservation",
+          entityId: id,
+          actorId: user.id,
+          details: { reason: "reservation_read_after_expiry" },
+        });
         reservation.status = "EXPIRED";
         reservation.availableQuantity = stock.rows[0].available_quantity;
         expiredOnRead = true;
@@ -156,6 +164,12 @@ export async function DELETE(request: Request, context: RouteContext) {
          WHERE id = $1 RETURNING available_quantity`,
         [current.ticketTypeId, current.quantity],
       );
+      await writeDecisionLog(client, request, {
+        action: "reservation.cancelled",
+        entityType: "reservation",
+        entityId: id,
+        actorId: user.id,
+      });
       return {
         reservation: current,
         eventId: reference.rows[0].eventId,

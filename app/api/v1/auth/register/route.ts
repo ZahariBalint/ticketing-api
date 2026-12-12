@@ -3,6 +3,7 @@ import { z } from "zod";
 import { apiProblem, apiResponse, parseJson } from "@/lib/api";
 import { query } from "@/lib/db/postgres";
 import { ApiError } from "@/lib/utils/rfc9457Builder";
+import { rateLimit, rateLimitClientAddress } from "@/lib/rate-limit";
 
 const registerSchema = z.object({
   email: z.string().email().max(255),
@@ -13,6 +14,15 @@ const registerSchema = z.object({
 
 export async function POST(request: Request) {
   try {
+    const limited = await rateLimit(
+      request,
+      "register-ip",
+      rateLimitClientAddress(request),
+      5,
+      60 * 60,
+    );
+    if (limited) return limited;
+
     const parsed = registerSchema.safeParse(await parseJson(request));
     if (!parsed.success) {
       throw new ApiError(422, "Validation failed", "The registration details are invalid.", {

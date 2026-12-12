@@ -7,6 +7,7 @@ import { acquireTicketLock, transaction } from "@/lib/db/postgres";
 import { invalidatePublicEventCache } from "@/lib/cache/public-events";
 import { ApiError } from "@/lib/utils/rfc9457Builder";
 import { hal } from "@/lib/utils/halBuilder";
+import { writeDecisionLog } from "@/lib/db/decision-log";
 
 type RouteContext = { params: Promise<{ id: string }> };
 
@@ -56,6 +57,13 @@ export async function POST(request: Request, context: RouteContext) {
            WHERE id = $1 RETURNING available_quantity`,
           [reservation.ticketTypeId, reservation.quantity],
         );
+        await writeDecisionLog(client, request, {
+          action: "reservation.expired",
+          entityType: "reservation",
+          entityId: id,
+          actorId: user.id,
+          details: { reason: "payment_after_expiry" },
+        });
         return {
           expired: true,
           reservation,
@@ -72,6 +80,13 @@ export async function POST(request: Request, context: RouteContext) {
         [id, transactionReference, parsed.data.paymentMethod, reservation.totalPrice],
       );
       await client.query("UPDATE reservations SET status = 'CONFIRMED' WHERE id = $1", [id]);
+      await writeDecisionLog(client, request, {
+        action: "reservation.payment_confirmed",
+        entityType: "reservation",
+        entityId: id,
+        actorId: user.id,
+        details: { paymentMethod: parsed.data.paymentMethod },
+      });
       return {
         expired: false,
         reservation,

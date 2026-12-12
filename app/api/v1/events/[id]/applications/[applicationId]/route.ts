@@ -2,7 +2,7 @@ import { Long } from "mongodb";
 import { z } from "zod";
 import { apiProblem, apiResponse, emptyResponse, parseJson } from "@/lib/api";
 import { requireRole } from "@/lib/auth-utils";
-import { getMongoDb } from "@/lib/db/mongodb";
+import { getMongoDb, updateEventDetails } from "@/lib/db/mongodb";
 import { transaction } from "@/lib/db/postgres";
 import { ApiError } from "@/lib/utils/rfc9457Builder";
 
@@ -35,6 +35,7 @@ function validateIds(eventId: string, applicationId: string) {
 
 export async function PATCH(request: Request, context: RouteContext) {
   let riderUpdated = false;
+  let updatedRiderVersion: number | undefined;
   let previousRider: Record<string, unknown> | undefined;
   let eventId = "";
   let performerId = "";
@@ -110,16 +111,13 @@ export async function PATCH(request: Request, context: RouteContext) {
         const collection = (await getMongoDb()).collection("event_details");
         const eventDetails = await collection.findOne(
           { eventId: Long.fromString(eventId) },
-          { projection: { riders: 1 } },
+          { projection: { riders: 1, version: 1 } },
         );
         previousRider = eventDetails?.riders?.[performerId];
-        await collection.updateOne(
-          { eventId: Long.fromString(eventId) },
-          {
-            $set: { [`riders.${performerId}`]: parsed.data.technicalRider },
-            $setOnInsert: { eventId: Long.fromString(eventId), performers: [], technicalRider: {} },
-          },
-          { upsert: true },
+        updatedRiderVersion = await updateEventDetails(
+          Long.fromString(eventId),
+          { $set: { [`riders.${performerId}`]: parsed.data.technicalRider } },
+          eventDetails?.version,
         );
         riderUpdated = true;
       }
@@ -145,16 +143,18 @@ export async function PATCH(request: Request, context: RouteContext) {
   } catch (error) {
     if (riderUpdated) {
       try {
-        const collection = (await getMongoDb()).collection("event_details");
+        const eventDetailsId = Long.fromString(eventId);
         if (previousRider === undefined) {
-          await collection.updateOne(
-            { eventId: Long.fromString(eventId) },
+          await updateEventDetails(
+            eventDetailsId,
             { $unset: { [`riders.${performerId}`]: "" } },
+            updatedRiderVersion,
           );
         } else {
-          await collection.updateOne(
-            { eventId: Long.fromString(eventId) },
+          await updateEventDetails(
+            eventDetailsId,
             { $set: { [`riders.${performerId}`]: previousRider } },
+            updatedRiderVersion,
           );
         }
       } catch (rollbackError) {
@@ -167,6 +167,7 @@ export async function PATCH(request: Request, context: RouteContext) {
 
 export async function DELETE(request: Request, context: RouteContext) {
   let riderRemoved = false;
+  let updatedRiderVersion: number | undefined;
   let previousRider: Record<string, unknown> | undefined;
   let eventId = "";
   let performerId = "";
@@ -201,13 +202,14 @@ export async function DELETE(request: Request, context: RouteContext) {
       const collection = (await getMongoDb()).collection("event_details");
       const eventDetails = await collection.findOne(
         { eventId: Long.fromString(eventId) },
-        { projection: { riders: 1 } },
+        { projection: { riders: 1, version: 1 } },
       );
       previousRider = eventDetails?.riders?.[performerId];
       if (previousRider !== undefined) {
-        await collection.updateOne(
-          { eventId: Long.fromString(eventId) },
+        updatedRiderVersion = await updateEventDetails(
+          Long.fromString(eventId),
           { $unset: { [`riders.${performerId}`]: "" } },
+          eventDetails?.version,
         );
         riderRemoved = true;
       }
@@ -226,10 +228,10 @@ export async function DELETE(request: Request, context: RouteContext) {
   } catch (error) {
     if (riderRemoved && previousRider !== undefined) {
       try {
-        const collection = (await getMongoDb()).collection("event_details");
-        await collection.updateOne(
-          { eventId: Long.fromString(eventId) },
+        await updateEventDetails(
+          Long.fromString(eventId),
           { $set: { [`riders.${performerId}`]: previousRider } },
+          updatedRiderVersion,
         );
       } catch (rollbackError) {
         console.error("Could not compensate a failed MongoDB rider removal:", rollbackError);

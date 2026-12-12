@@ -1,9 +1,10 @@
 import { Long } from "mongodb";
 import { z } from "zod";
 import { apiProblem, apiResponse, parseJson } from "@/lib/api";
-import { getMongoDb } from "@/lib/db/mongodb";
-import { query } from "@/lib/db/postgres";
+import { updateEventDetails } from "@/lib/db/mongodb";
+import { query, transaction } from "@/lib/db/postgres";
 import { requireRole } from "@/lib/auth-utils";
+import { writeDecisionLog } from "@/lib/db/decision-log";
 import { ApiError } from "@/lib/utils/rfc9457Builder";
 
 type RouteContext = { params: Promise<{ id: string }> };
@@ -36,28 +37,41 @@ export async function POST(request: Request, context: RouteContext) {
     if (!event.rowCount)
       throw new ApiError(404, "Event not found", "No open event exists with this ID.");
 
-    const result = await query(
-      `INSERT INTO event_applications (event_id, performer_id, stage_name, genre, requested_fee, status)
-       VALUES ($1, $2, $3, $4, $5, 'PENDING')
-       RETURNING id, event_id AS "eventId", performer_id AS "performerId",
-                 stage_name AS "stageName", genre, requested_fee AS "requestedFee",
-                 status, applied_at AS "appliedAt"`,
-      [id, user.id, parsed.data.stageName, parsed.data.genre, parsed.data.requestedFee],
-    );
+    const result = await transaction(async (client) => {
+      const inserted = await client.query(
+        `INSERT INTO event_applications (event_id, performer_id, stage_name, genre, requested_fee, status)
+         VALUES ($1, $2, $3, $4, $5, 'PENDING')
+         RETURNING id, event_id AS "eventId", performer_id AS "performerId",
+                   stage_name AS "stageName", genre, requested_fee AS "requestedFee",
+                   status, applied_at AS "appliedAt"`,
+        [id, user.id, parsed.data.stageName, parsed.data.genre, parsed.data.requestedFee],
+      );
+      await writeDecisionLog(client, request, {
+        action: "application.submitted",
+        entityType: "application",
+        entityId: inserted.rows[0].id,
+        actorId: user.id,
+        details: { eventId: id, requestedFee: parsed.data.requestedFee },
+      });
+      return inserted;
+    });
     const application = result.rows[0];
     try {
-      const db = await getMongoDb();
-      await db.collection("event_details").updateOne(
-        { eventId: Long.fromString(id) },
-        {
-          $set: { [`riders.${user.id}`]: parsed.data.technicalRider },
-          $setOnInsert: { eventId: Long.fromString(id), performers: [], technicalRider: {} },
-        },
-        { upsert: true },
-      );
+      await updateEventDetails(Long.fromString(id), {
+        $set: { [`riders.${user.id}`]: parsed.data.technicalRider },
+      });
     } catch (error) {
       try {
-        await query("DELETE FROM event_applications WHERE id = $1", [application.id]);
+        await transaction(async (client) => {
+          await client.query("DELETE FROM event_applications WHERE id = $1", [application.id]);
+          await writeDecisionLog(client, request, {
+            action: "application.submission_compensated",
+            entityType: "application",
+            entityId: application.id,
+            actorId: user.id,
+            details: { reason: "technical_rider_write_failed" },
+          });
+        });
       } catch (rollbackError) {
         console.error("Could not compensate a failed MongoDB rider write:", rollbackError);
       }
