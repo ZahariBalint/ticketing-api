@@ -1,7 +1,7 @@
 import { getRedis } from "@/lib/db/redis";
 
 const PUBLIC_EVENT_CACHE_TTL_SECONDS = 30;
-export const PUBLIC_EVENT_LIST_CACHE_KEY = "cache:public-events:list";
+export const PUBLIC_EVENT_LIST_CACHE_KEY = "cache:public-events:list:v2";
 const PUBLIC_EVENT_ITEM_PREFIX = "cache:public-events:item:";
 const METRIC_PREFIX = "metrics:public-events-cache:";
 

@@ -72,6 +72,10 @@
   font-size: var(--cds-label-01-font-size);
   font-weight: 600;
 }
+.completedTag {
+  z-index: 1;
+  margin-left: layout.$spacing-03;
+}
 .eventCardBody {
   padding: 18px;
 }

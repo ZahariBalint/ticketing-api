@@ -1,0 +1,67 @@
+@use "@carbon/themes" as theme;
+@use "@carbon/layout";
+
+.catalogLayout {
+  align-items: start;
+}
+
+.filterPanel {
+  padding: layout.$spacing-05;
+  background: theme.get("layer-01");
+}
+
+.filterPanel h3 {
+  margin-bottom: layout.$spacing-05;
+  font-size: var(--cds-heading-compact-01-font-size);
+}
+
+.results {
+  min-width: 0;
+}
+
+.resultsHeader {
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: layout.$spacing-05;
+}
+
+.resultsHeader h2 {
+  font-size: var(--cds-heading-04-font-size);
+}
+
+.resultsHeader span {
+  color: theme.get("text-secondary");
+}
+
+.eventGrid {
+  row-gap: layout.$spacing-05;
+}
+
+.eventGrid > * {
+  display: flex;
+}
+
+.eventGrid > * > * {
+  width: 100%;
+}
+
+.loading {
+  padding: layout.$spacing-07 0;
+}
+
+.empty {
+  padding: layout.$spacing-09 layout.$spacing-05;
+  border: 1px dashed theme.get("border-subtle-01");
+  color: theme.get("text-secondary");
+  text-align: center;
+}
+
+.empty strong {
+  display: block;
+  margin-bottom: layout.$spacing-03;
+  color: theme.get("text-primary");
+}
+
+.pagination {
+  margin-top: layout.$spacing-06;
+}

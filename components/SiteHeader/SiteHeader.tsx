@@ -23,7 +23,8 @@ export function SiteHeader() {
           gap="var(--nav-link-gap)"
           aria-label="Fő navigáció"
         >
-          <Link href="/">Események</Link>
+          <Link href="/">Főoldal</Link>
+          <Link href="/events">Összes esemény</Link>
           {role === "ROLE_PERFORMER" && (
             <Link className={styles.optional} href="/performer">
               Előadóknak

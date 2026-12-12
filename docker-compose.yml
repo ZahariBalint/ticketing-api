@@ -73,7 +73,7 @@ services:
     command:
       - |
         while true; do
-          psql -q -v ON_ERROR_STOP=1 -f /worker/expire-reservations.sql >/dev/null || echo "Reservation expiry sweep failed; will retry." >&2
+          psql -q -v ON_ERROR_STOP=1 -f /worker/expire-reservations.sql >/dev/null || echo "Database maintenance sweep failed; will retry." >&2
           sleep 30
         done
     restart: unless-stopped

@@ -6,7 +6,13 @@ import { responseError, useApi } from "@/app/providers";
 import { InlineLoading } from "@carbon/react";
 import { ApiNotification } from "@/components/ApiNotification/ApiNotification";
 
-export function EventList() {
+export function EventList({
+  limit,
+  upcomingOnly = false,
+}: {
+  limit?: number;
+  upcomingOnly?: boolean;
+}) {
   const { request } = useApi();
   const [events, setEvents] = useState<EventCardData[]>([]);
   const [error, setError] = useState("");
@@ -14,7 +20,11 @@ export function EventList() {
 
   useEffect(() => {
     let active = true;
-    request("/api/v1/events")
+    const params = new URLSearchParams();
+    if (limit !== undefined) params.set("limit", String(limit));
+    if (upcomingOnly) params.set("upcomingOnly", "true");
+    const queryString = params.toString();
+    request(`/api/v1/events${queryString ? `?${queryString}` : ""}`)
       .then(async (response) => {
         if (!response.ok) throw new Error(await responseError(response));
         const body = await response.json();
@@ -30,7 +40,7 @@ export function EventList() {
     return () => {
       active = false;
     };
-  }, [request]);
+  }, [limit, request, upcomingOnly]);
 
   if (loading)
     return (
@@ -45,7 +55,7 @@ export function EventList() {
   if (!events.length)
     return (
       <div className={styles.empty}>
-        <strong>Még nincs meghirdetett esemény.</strong>Hamarosan új koncertek érkeznek.
+        <strong>Jelenleg nincs közelgő esemény.</strong>Hamarosan új koncertek érkeznek.
       </div>
     );
   return (

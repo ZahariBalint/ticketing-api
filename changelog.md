@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.5.0
+
+- Added a paginated event catalog with date and location filters, sortable event statuses, and three-event homepage previews.
+- Automatically mark published events as completed after their end time.
+
 ## 1.4.4
 
 - Reworked event detail layout with Carbon Grid and restricted the HATEOAS inspector to admins.

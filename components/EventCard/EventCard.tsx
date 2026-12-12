@@ -13,6 +13,7 @@ export interface EventCardData {
   imageAuthor?: string | null;
   imageAuthorUrl?: string | null;
   imagePageUrl?: string | null;
+  status?: string;
   ticketTypes?: { price: number | string; availableQuantity: number }[];
 }
 
@@ -41,6 +42,11 @@ export function EventCard({ event }: { event: EventCardData }) {
                   year: "numeric",
                 })}
           </Tag>
+          {event.status === "COMPLETED" && (
+            <Tag className={styles.completedTag} size="sm" type="warm-gray">
+              Lezárult
+            </Tag>
+          )}
         </div>
         <div className={styles.eventCardBody}>
           <Heading>{event.title}</Heading>

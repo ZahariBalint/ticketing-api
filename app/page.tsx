@@ -17,7 +17,7 @@ export default function HomePage() {
               és foglald le a helyed néhány kattintással.
             </p>
             <Stack className="hero-actions" orientation="horizontal" gap={4}>
-              <Button href="#events" kind="primary">
+              <Button href="/events" kind="primary">
                 Események felfedezése
               </Button>
               <CarbonLinkButton href="/register" kind="tertiary">
@@ -35,7 +35,7 @@ export default function HomePage() {
           </div>
           <p>Fedezd fel, mi történik a színpadokon.</p>
         </Stack>
-        <EventList />
+        <EventList limit={3} upcomingOnly />
       </Section>
     </>
   );

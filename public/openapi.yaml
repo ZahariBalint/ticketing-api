@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Ticketing REST API
-  version: 1.4.4
+  version: 1.5.0
   description: |
     Stateless ticketing API using HAL JSON, JWT Bearer authentication, and RFC 9457 Problem Details.
     Follow the HAL links from the API root to discover resources and available actions.
@@ -171,10 +171,41 @@ paths:
       security:
         - bearerAuth: []
         - {}
-      summary: List published events
-      description: Administrators also see non-published events. Supports conditional GET using If-None-Match.
+      summary: List events
+      description: |
+        Public users see published and completed events; administrators also see non-published events.
+        Date bounds are inclusive. Pagination is enabled when page or limit is supplied, with a default
+        page size of 12. Supports conditional GET using If-None-Match.
       parameters:
         - $ref: "#/components/parameters/IfNoneMatch"
+        - name: startDate
+          in: query
+          description: Include events starting on or after this date.
+          schema: { type: string, format: date }
+        - name: endDate
+          in: query
+          description: Include events starting on or before this date.
+          schema: { type: string, format: date }
+        - name: location
+          in: query
+          description: Match an event location exactly.
+          schema: { type: string }
+        - name: sort
+          in: query
+          description: Choose which event status group appears first.
+          schema: { type: string, enum: [upcoming, completed], default: upcoming }
+        - name: upcomingOnly
+          in: query
+          description: Only include published events whose start time is in the future.
+          schema: { type: boolean, default: false }
+        - name: page
+          in: query
+          description: One-based page number. Supplying this enables pagination.
+          schema: { type: integer, minimum: 1 }
+        - name: limit
+          in: query
+          description: Number of events per page, from 1 to 100. Defaults to 12 when paginating.
+          schema: { type: integer, minimum: 1, maximum: 100 }
       responses:
         "200":
           description: HAL event collection
@@ -199,6 +230,8 @@ paths:
             X-Cache:
               schema: { type: string, enum: [HIT, MISS, BYPASS] }
         "401":
+          $ref: "#/components/responses/Problem"
+        "400":
           $ref: "#/components/responses/Problem"
         default:
           $ref: "#/components/responses/Problem"
@@ -253,6 +286,25 @@ paths:
           $ref: "#/components/responses/Problem"
         "422":
           $ref: "#/components/responses/Problem"
+        default:
+          $ref: "#/components/responses/Problem"
+    options:
+      $ref: "#/components/pathItems/Options"
+  /events/locations:
+    get:
+      operationId: listEventLocations
+      security:
+        - bearerAuth: []
+        - {}
+      summary: List locations with events
+      description: Public users see locations of published and completed events. Administrators see all locations.
+      responses:
+        "200":
+          description: HAL collection of available event locations
+          content:
+            application/hal+json:
+              schema:
+                $ref: "#/components/schemas/HalResource"
         default:
           $ref: "#/components/responses/Problem"
     options:

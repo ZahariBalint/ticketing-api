@@ -17,7 +17,7 @@ const searchResponseSchema = z.object({
   ),
 });
 
-export async function findUnsplashEventImage(query: string) {
+export async function findUnsplashEventImage(title: string, location: string) {
   const accessKey = process.env.UNSPLASH_ACCESS_KEY;
   if (!accessKey) {
     throw new ApiError(
@@ -27,6 +27,36 @@ export async function findUnsplashEventImage(query: string) {
     );
   }
 
+  const queries = [...new Set([`${title} ${location}`.trim(), title.trim(), "live concert stage"])];
+  let photos: z.infer<typeof searchResponseSchema>["results"] = [];
+  for (const query of queries) {
+    photos = await searchUnsplashPhotos(query, accessKey);
+    if (photos.length) break;
+  }
+  if (!photos.length) {
+    throw new ApiError(
+      422,
+      "No Unsplash image found",
+      "No image matched the event title or fallback concert searches.",
+    );
+  }
+
+  const photo = photos[randomInt(photos.length)];
+  const trackingParams = "?utm_source=ticketing_api&utm_medium=referral";
+  return {
+    imageId: photo.id,
+    imageUrl: photo.urls.regular,
+    imageAlt: photo.alt_description,
+    imageAuthor: photo.user.name,
+    imageAuthorUrl: `${photo.user.links.html}${trackingParams}`,
+    imagePageUrl: `${photo.links.html}${trackingParams}`,
+  };
+}
+
+async function searchUnsplashPhotos(
+  query: string,
+  accessKey: string,
+): Promise<z.infer<typeof searchResponseSchema>["results"]> {
   const params = new URLSearchParams({
     query,
     orientation: "landscape",
@@ -57,18 +87,5 @@ export async function findUnsplashEventImage(query: string) {
   if (!parsed.success) {
     throw new ApiError(502, "Invalid Unsplash response", "The event image could not be fetched.");
   }
-  if (!parsed.data.results.length) {
-    throw new ApiError(422, "No Unsplash image found", "No image matched the event title.");
-  }
-
-  const photo = parsed.data.results[randomInt(parsed.data.results.length)];
-  const trackingParams = "?utm_source=ticketing_api&utm_medium=referral";
-  return {
-    imageId: photo.id,
-    imageUrl: photo.urls.regular,
-    imageAlt: photo.alt_description,
-    imageAuthor: photo.user.name,
-    imageAuthorUrl: `${photo.user.links.html}${trackingParams}`,
-    imagePageUrl: `${photo.links.html}${trackingParams}`,
-  };
+  return parsed.data.results;
 }

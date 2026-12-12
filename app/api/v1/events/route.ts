@@ -34,8 +34,32 @@ export async function GET(request: Request) {
   try {
     const user = await getOptionalRequestUser(request);
     const showAll = user?.role === "ROLE_ADMIN";
+    const url = new URL(request.url);
+    const searchParams = url.searchParams;
+    const startDate = parseDate(searchParams.get("startDate"), "startDate");
+    const endDate = parseDate(searchParams.get("endDate"), "endDate");
+    const location = searchParams.get("location")?.trim() || null;
+    const sort = searchParams.get("sort") || "upcoming";
+    const upcomingOnly = parseBoolean(searchParams.get("upcomingOnly"), "upcomingOnly");
+    const paginationRequested = searchParams.has("page") || searchParams.has("limit");
+    const page = parsePositiveInteger(searchParams.get("page"), 1, "page");
+    const pageSize = paginationRequested
+      ? parsePositiveInteger(searchParams.get("limit"), 12, "limit", 100)
+      : null;
+
+    if (sort !== "upcoming" && sort !== "completed") {
+      throw new ApiError(400, "Invalid sort order", "Sort must be upcoming or completed.");
+    }
+    if (startDate && endDate && startDate > endDate) {
+      throw new ApiError(400, "Invalid date range", "startDate must be on or before endDate.");
+    }
+
+    const offset = pageSize === null ? 0 : (page - 1) * pageSize;
+    if (!Number.isSafeInteger(offset) || offset > 2147483647) {
+      throw new ApiError(400, "Invalid page", "The requested page is outside the supported range.");
+    }
     let cacheStatus: "HIT" | "MISS" | "BYPASS" = "BYPASS";
-    if (!user) {
+    if (!user && searchParams.size === 0) {
       const cached = await readPublicEventCache<unknown>(PUBLIC_EVENT_LIST_CACHE_KEY);
       cacheStatus = cached.status;
       if (cached.value !== null) {
@@ -45,8 +69,10 @@ export async function GET(request: Request) {
       }
     }
 
-    const result = await query(
-      `SELECT e.id, e.title, e.location, e.image_id AS "imageId",
+    const filters = [showAll, upcomingOnly, startDate, endDate, location];
+    const [result, countResult] = await Promise.all([
+      query(
+        `SELECT e.id, e.title, e.location, e.image_id AS "imageId",
               e.image_url AS "imageUrl", e.image_alt AS "imageAlt",
               e.image_author AS "imageAuthor", e.image_author_url AS "imageAuthorUrl",
               e.image_page_url AS "imagePageUrl", e.start_time AS "startTime",
@@ -60,25 +86,64 @@ export async function GET(request: Request) {
               ) AS "ticketTypes"
        FROM events e
        LEFT JOIN ticket_types t ON t.event_id = e.id
-       WHERE ($1::boolean OR e.status = 'PUBLISHED')
+       WHERE ($1::boolean OR e.status IN ('PUBLISHED', 'COMPLETED'))
+         AND (NOT $2::boolean OR (e.status = 'PUBLISHED' AND e.start_time >= CURRENT_TIMESTAMP))
+         AND ($3::date IS NULL OR e.start_time >= $3::date)
+         AND ($4::date IS NULL OR e.start_time < ($4::date + INTERVAL '1 day'))
+         AND ($5::text IS NULL OR e.location = $5)
        GROUP BY e.id
-       ORDER BY e.start_time ASC`,
-      [showAll],
-    );
+       ORDER BY CASE
+                  WHEN $6::text = 'upcoming' AND e.status = 'PUBLISHED'
+                       AND e.start_time >= CURRENT_TIMESTAMP THEN 0
+                  WHEN $6::text = 'upcoming' AND e.status = 'COMPLETED' THEN 1
+                  WHEN $6::text = 'completed' AND e.status = 'COMPLETED' THEN 0
+                  WHEN $6::text = 'completed' AND e.status = 'PUBLISHED'
+                       AND e.start_time >= CURRENT_TIMESTAMP THEN 1
+                  WHEN e.status = 'PUBLISHED' THEN 2
+                  ELSE 3
+                END,
+                e.start_time ASC
+       LIMIT $7::integer OFFSET $8::integer`,
+        [...filters, sort, pageSize, offset],
+      ),
+      query(
+        `SELECT COUNT(*)::integer AS count
+         FROM events e
+         WHERE ($1::boolean OR e.status IN ('PUBLISHED', 'COMPLETED'))
+           AND (NOT $2::boolean OR (e.status = 'PUBLISHED' AND e.start_time >= CURRENT_TIMESTAMP))
+           AND ($3::date IS NULL OR e.start_time >= $3::date)
+           AND ($4::date IS NULL OR e.start_time < ($4::date + INTERVAL '1 day'))
+           AND ($5::text IS NULL OR e.location = $5)`,
+        filters,
+      ),
+    ]);
     const events = result.rows.map((event) =>
       hal(event, {
         self: { href: `/api/v1/events/${event.id}` },
         item: { href: `/api/v1/events/${event.id}` },
       }),
     );
+    const pagination =
+      pageSize === null
+        ? {}
+        : {
+            page,
+            pageSize,
+            totalPages: Math.ceil(countResult.rows[0].count / pageSize),
+          };
     const body = hal(
-      { count: events.length, events },
       {
-        self: { href: "/api/v1/events" },
+        count: countResult.rows[0].count,
+        events,
+        ...pagination,
+      },
+      {
+        self: { href: `${url.pathname}${url.search}` },
         collection: { href: "/api/v1/events" },
       },
     );
-    if (!user) await writePublicEventCache(PUBLIC_EVENT_LIST_CACHE_KEY, body);
+    if (!user && searchParams.size === 0)
+      await writePublicEventCache(PUBLIC_EVENT_LIST_CACHE_KEY, body);
     const response = etagResponse(request, body, "postgres", "public, max-age=0, must-revalidate");
     if (user) {
       response.headers.set("Cache-Control", "private, no-store");
@@ -89,6 +154,39 @@ export async function GET(request: Request) {
   } catch (error) {
     return apiProblem(request, error);
   }
+}
+
+function parseDate(value: string | null, name: string): string | null {
+  if (value === null || value === "") return null;
+  const parsed = new Date(`${value}T00:00:00.000Z`);
+  if (
+    !/^\d{4}-\d{2}-\d{2}$/.test(value) ||
+    Number.isNaN(parsed.getTime()) ||
+    parsed.toISOString().slice(0, 10) !== value
+  ) {
+    throw new ApiError(400, "Invalid date", `${name} must be a valid date in YYYY-MM-DD format.`);
+  }
+  return value;
+}
+
+function parseBoolean(value: string | null, name: string): boolean {
+  if (value === null || value === "false") return false;
+  if (value === "true") return true;
+  throw new ApiError(400, "Invalid boolean", `${name} must be true or false.`);
+}
+
+function parsePositiveInteger(
+  value: string | null,
+  defaultValue: number,
+  name: string,
+  maximum = Number.MAX_SAFE_INTEGER,
+): number {
+  if (value === null) return defaultValue;
+  const parsed = Number(value);
+  if (!/^\d+$/.test(value) || !Number.isSafeInteger(parsed) || parsed < 1 || parsed > maximum) {
+    throw new ApiError(400, `Invalid ${name}`, `${name} must be a positive integer.`);
+  }
+  return parsed;
 }
 
 export async function HEAD(request: Request) {
@@ -113,7 +211,7 @@ export async function POST(request: Request) {
       );
     }
 
-    const image = await findUnsplashEventImage(`${parsed.data.title} ${parsed.data.location}`);
+    const image = await findUnsplashEventImage(parsed.data.title, parsed.data.location);
     const event = await transaction(async (client) => {
       const created = await client.query(
         `INSERT INTO events (

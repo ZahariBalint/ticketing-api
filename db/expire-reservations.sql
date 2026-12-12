@@ -21,9 +21,16 @@ released AS (
     FROM expired_by_ticket
     WHERE ticket.id = expired_by_ticket.ticket_type_id
     RETURNING ticket.id
+),
+completed_events AS (
+    UPDATE events
+    SET status = 'COMPLETED'
+    WHERE status = 'PUBLISHED' AND end_time <= CURRENT_TIMESTAMP
+    RETURNING id
 )
 SELECT
     (SELECT COUNT(*) FROM expired) AS expired_reservations,
-    (SELECT COUNT(*) FROM released) AS updated_ticket_types;
+    (SELECT COUNT(*) FROM released) AS updated_ticket_types,
+    (SELECT COUNT(*) FROM completed_events) AS completed_events;
 
 COMMIT;

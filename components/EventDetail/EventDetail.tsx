@@ -87,7 +87,9 @@ export function EventDetail({ id }: { id: string }) {
               <Heading style={{ marginTop: 10 }}>Egy este, ami sokáig veled marad.</Heading>
               <p className={styles.muted} style={{ lineHeight: 1.8 }}>
                 {event.description ||
-                  "Készülj fel egy különleges élményre. Válaszd ki a jegyedet, és foglald le a helyed még ma."}
+                  (event.status === "COMPLETED"
+                    ? "Ez az esemény már lezárult."
+                    : "Készülj fel egy különleges élményre. Válaszd ki a jegyedet, és foglald le a helyed még ma.")}
               </p>
               <Stack className={styles.reservationLine} orientation="horizontal" gap={5}>
                 <span className={styles.muted}>Helyszín</span>
@@ -112,7 +114,13 @@ export function EventDetail({ id }: { id: string }) {
           </Stack>
         </Column>
         <Column sm={4} md={8} lg={4} xlg={4} max={4} className={styles.bookingColumn}>
-          {session?.user?.role === "ROLE_PERFORMER" ? (
+          {event.status === "COMPLETED" ? (
+            <Section className={styles.panel}>
+              <span className={styles.eyebrow}>Lezárult esemény</span>
+              <Heading style={{ marginTop: 9 }}>Az esemény már véget ért</Heading>
+              <p className={styles.muted}>Erre az eseményre már nem foglalhatók jegyek.</p>
+            </Section>
+          ) : session?.user?.role === "ROLE_PERFORMER" ? (
             <PerformerApplyForm eventId={id} />
           ) : (
             <Section className={styles.panel}>

@@ -78,7 +78,10 @@ export async function GET(request: Request, context: RouteContext) {
       }
     }
     const event = await findEvent(id);
-    if (!event || (event.status !== "PUBLISHED" && user?.role !== "ROLE_ADMIN")) {
+    if (
+      !event ||
+      (!["PUBLISHED", "COMPLETED"].includes(event.status) && user?.role !== "ROLE_ADMIN")
+    ) {
       throw new ApiError(404, "Event not found", "No visible event exists with this ID.");
     }
     const details = await (
@@ -90,10 +93,10 @@ export async function GET(request: Request, context: RouteContext) {
       self: { href: `/api/v1/events/${id}` },
       collection: { href: "/api/v1/events" },
       reviews: { href: `/api/v1/events/${id}/reviews` },
-      ...(user?.role === "ROLE_USER"
+      ...(event.status === "PUBLISHED" && user?.role === "ROLE_USER"
         ? { reserve: { href: "/api/v1/reservations", method: "POST" } }
         : {}),
-      ...(user?.role === "ROLE_PERFORMER"
+      ...(event.status === "PUBLISHED" && user?.role === "ROLE_PERFORMER"
         ? { apply: { href: `/api/v1/events/${id}/applications`, method: "POST" } }
         : {}),
       ...(user?.role === "ROLE_ADMIN"
